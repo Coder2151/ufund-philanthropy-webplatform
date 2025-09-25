@@ -7,7 +7,7 @@ An online U-Fund system built in Java **24** and ___ _replace with other platfor
 
 - CJ Refsnider
 - Aarush Shetty
-- MEMBER3
+- RG Stracks
 - MEMBER4
 
 
