@@ -5,7 +5,7 @@ import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.context.annotation.ComponentScan;
 
 @SpringBootApplication
-@ComponentScan(basePackages = {"com.ufund.api.ufundapi", "cupboard.controller"})
+@ComponentScan(basePackages = {"com.ufund.api.ufundapi", "cupboard"})
 public class UfundApiApplication {
     public static void main(String[] args) {
         SpringApplication.run(UfundApiApplication.class, args);
