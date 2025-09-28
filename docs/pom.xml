@@ -1,41 +1,61 @@
-<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance" xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 http://maven.apache.org/xsd/maven-4.0.0.xsd">
-  <modelVersion>4.0.0</modelVersion>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 
+                             http://maven.apache.org/xsd/maven-4.0.0.xsd">
 
-  <groupId>U-Fund</groupId>
-  <artifactId>design-doc</artifactId>
-  <version>1.0-SNAPSHOT</version>
+    <modelVersion>4.0.0</modelVersion>
 
-  <name></name>
-  <description>Design documentation for U-Fund project</description>
+    <groupId>U-Fund</groupId>
+    <artifactId>design-doc</artifactId>
+    <version>1.0-SNAPSHOT</version>
 
-  <properties>
-    <!-- Application build dependency versions
-    <maven.compiler.version>3.8.0</maven.compiler.version>
-    <maven.assembly.version>3.1.0</maven.assembly.version> -->
-    <maven.exec.version>1.6.0</maven.exec.version> 
-  </properties>
+    <name>U-Fund Design Documentation</name>
+    <description>Design documentation for U-Fund project</description>
 
-  <build>
-    <plugins>
-      <plugin>
-        <groupId>org.codehaus.mojo</groupId>
-        <artifactId>exec-maven-plugin</artifactId>
-        <version>${maven.exec.version}</version>
-        <executions>
-          <execution>
-            <id>docs</id>
-            <configuration>
-              <executable>pandoc</executable>
-              <workingDirectory>${project.basedir}</workingDirectory>
-              <arguments>
-                <argument>DesignDoc.md</argument>
-                <argument>-o</argument>
-                <argument>${project.basedir}/DesignDoc.pdf</argument>
-              </arguments>
-            </configuration>
-          </execution> 
-        </executions>
-      </plugin>  
-    </plugins>
-  </build>
+    <properties>
+        <!-- Java version -->
+        <maven.compiler.source>21</maven.compiler.source>
+        <maven.compiler.target>21</maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+
+        <!-- Plugin versions -->
+        <maven.compiler.plugin.version>3.11.0</maven.compiler.plugin.version>
+        <maven.exec.version>1.6.0</maven.exec.version>
+    </properties>
+
+    <build>
+        <plugins>
+            <!-- Compiler plugin: ensures Maven compiles with Java 21 -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <version>${maven.compiler.plugin.version}</version>
+                <configuration>
+                    <source>${maven.compiler.source}</source>
+                    <target>${maven.compiler.target}</target>
+                </configuration>
+            </plugin>
+
+            <!-- Exec plugin: generate PDF from markdown using pandoc -->
+            <plugin>
+                <groupId>org.codehaus.mojo</groupId>
+                <artifactId>exec-maven-plugin</artifactId>
+                <version>${maven.exec.version}</version>
+                <executions>
+                    <execution>
+                        <id>docs</id>
+                        <configuration>
+                            <executable>pandoc</executable>
+                            <workingDirectory>${project.basedir}</workingDirectory>
+                            <arguments>
+                                <argument>DesignDoc.md</argument>
+                                <argument>-o</argument>
+                                <argument>${project.basedir}/DesignDoc.pdf</argument>
+                            </arguments>
+                        </configuration>
+                    </execution>
+                </executions>
+            </plugin>
+        </plugins>
+    </build>
 </project>

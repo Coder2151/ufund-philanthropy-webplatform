@@ -1,0 +1,42 @@
+commit 51c54ea5e8787cd8005c7619634e49d8f5a9282c
+Author: AW4308 <aw4308@rit.edu>
+Date:   Thu Sep 25 18:55:46 2025 -0400
+
+    test
+
+commit 52ba70af151232341950204d4385d99fe693a5da
+Merge: 27a6af3 67f91bc
+Author: RG Stracks <rgs3227@rit.edu>
+Date:   Thu Sep 25 18:54:56 2025 -0400
+
+    Merge branch 'main' of https://github.com/RIT-SWEN-261-04/team-project-2251-swen-261-04-3-genie
+
+commit 27a6af368fd236cc54d362834aa845c1bfa4b629
+Author: RG Stracks <rgs3227@rit.edu>
+Date:   Thu Sep 25 18:51:05 2025 -0400
+
+    test
+
+commit 67f91bc114d7d647325911c590e30e0fd9ef903c
+Author: AW4308 <aw4308@rit.edu>
+Date:   Thu Sep 25 18:50:02 2025 -0400
+
+    first
+
+commit 7515c61bacfde0a54b25905194f9e794b15cc1fe
+Author: Aarush Shetty <aarush11shetty@gmail.com>
+Date:   Thu Sep 25 18:45:56 2025 -0400
+
+    my name in member 2
+
+commit dd97c3b5d6b28058744122fc7b4cfae074456651
+Author: cjref <refsnidercj06@gmail.com>
+Date:   Thu Sep 25 18:44:40 2025 -0400
+
+    added name
+
+commit 33e460418b3f7b21298d79bee25b527a6c9d4270
+Author: github-classroom[bot] <66690702+github-classroom[bot]@users.noreply.github.com>
+Date:   Thu Sep 18 03:59:43 2025 +0000
+
+    Initial commit
