@@ -2,7 +2,6 @@ package cupboard.controller;
 
 import cupboard.model.Need;
 import cupboard.service.NeedService;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -34,8 +33,14 @@ public class NeedController {
      * @return ResponseEntity containing the created Need with HTTP 200 status
      */
 
-    @Autowired
-    private NeedService service;
+    private final NeedService service;
+
+    /**
+     * Constructor-based injection: easier to test and preferred for required dependencies.
+     */
+    public NeedController(NeedService service) {
+        this.service = service;
+    }
 
     @PostMapping
     public ResponseEntity<Need> create(@RequestBody Need need) {
