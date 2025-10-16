@@ -13,39 +13,45 @@ import org.springframework.web.servlet.config.annotation.CorsRegistration;
 import org.springframework.web.servlet.config.annotation.CorsRegistry;
 
 /**
- * Tests for the WebConfig class.
+ * Unit tests for the {@link WebConfig} configuration class.
  * 
- * These tests make sure that CORS is set up correctly.
+ * This test suite verifies that CORS (Cross-Origin Resource Sharing)
+ * settings are correctly applied across the application. The WebConfig
+ * class enables cross-origin requests for specific HTTP methods.
+ * 
+ * Each test uses Mockito mocks to isolate the behavior of Spring's
+ * {@link CorsRegistry} and {@link CorsRegistration} components without
+ * requiring an active Spring Boot context.
+ * 
+ * @author Alan Wheeler
+ * @version 1.0
  */
 @Tag("Controller-tier")
 public class WebConfigTest {
 
     /**
-     * Checks that the global path and allowed HTTP methods are set correctly.
+     * Confirms that {@code addCorsMappings} registers the global path
+     * pattern and enables the expected HTTP methods.
      */
     @Test
     public void addCorsMappings_setsGlobalPathAndMethods() {
-        // create mock versions of the Spring objects
         WebConfig config = new WebConfig();
         CorsRegistry registry = mock(CorsRegistry.class);
         CorsRegistration registration = mock(CorsRegistration.class);
 
-        // make addMapping return the mock registration
         when(registry.addMapping(anyString())).thenReturn(registration);
-        // make allowedMethods return the same registration to allow chaining
         when(registration.allowedMethods(any(String[].class))).thenReturn(registration);
 
-        // run the method being tested
         config.addCorsMappings(registry);
 
-        // verify that the path and methods were configured
         verify(registry, times(1)).addMapping("/**");
         verify(registration, times(1))
             .allowedMethods("HEAD", "GET", "PUT", "POST", "DELETE", "PATCH");
     }
 
     /**
-     * Makes sure the method can be called twice without issues.
+     * Ensures that repeated calls to {@code addCorsMappings} are safe
+     * and idempotent, reapplying the same configuration without error.
      */
     @Test
     public void addCorsMappings_isSafeIfCalledTwice() {
@@ -56,11 +62,9 @@ public class WebConfigTest {
         when(registry.addMapping(anyString())).thenReturn(registration);
         when(registration.allowedMethods(any(String[].class))).thenReturn(registration);
 
-        // call twice
         config.addCorsMappings(registry);
         config.addCorsMappings(registry);
 
-        // verify both calls did the same work
         verify(registry, times(2)).addMapping("/**");
         verify(registration, times(2))
             .allowedMethods("HEAD", "GET", "PUT", "POST", "DELETE", "PATCH");
