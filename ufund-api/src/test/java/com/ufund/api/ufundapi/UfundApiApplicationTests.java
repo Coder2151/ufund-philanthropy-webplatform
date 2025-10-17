@@ -1,29 +1,48 @@
 package com.ufund.api.ufundapi;
 
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+
 import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.context.ApplicationContext;
 
 /**
- * Spring Boot test class for the UFund API application.
- * 
- * This class contains basic integration tests to verify that the Spring
- * application context loads successfully and all required beans are properly
- * configured.
- * 
- * The {@code @SpringBootTest} annotation indicates that this is a full
- * integration test that will bootstrap the entire Spring application context,
- * making it suitable for testing the overall application configuration and
- * ensuring that all dependencies are correctly wired.
- * 
+ * Integration test for verifying that the UFund API Spring Boot
+ * application loads correctly.
+ *
+ * This test class ensures that the Spring application context
+ * starts without errors and that key configuration beans are
+ * properly created and available.
+ *
  * @author RG Stracks
  * @version 1.0
  */
-
 @SpringBootTest
 class UfundApiApplicationTests {
 
-	@Test
-	void contextLoads() {
-	}
+    @Autowired
+    private ApplicationContext context;
 
+    /**
+     * Verifies that the Spring application context loads successfully.
+     * If this test fails, there is likely a configuration issue
+     * preventing the application from starting.
+     */
+    @Test
+    void contextLoads() {
+        assertNotNull(context, "The application context should load without errors.");
+    }
+
+    /**
+     * Simple check that verifies the main application bean exists.
+     * This helps confirm that the main configuration class is
+     * properly registered in the Spring context.
+     */
+    @Test
+    void mainApplicationBeanExists() {
+        Object mainAppBean = context.getBean(UfundApiApplication.class);
+        assertNotNull(mainAppBean, "The main UFund API application bean should be present.");
+    }
 }
+
