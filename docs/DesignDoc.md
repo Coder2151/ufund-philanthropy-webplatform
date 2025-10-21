@@ -24,6 +24,16 @@ This is a summary of the project.
 >  _**[Sprint 2 & 4]** Provide a very brief statement about the project and the most
 > important user group and user goals._
 
+The U-Fund web application is designed to connect helpers—users who wish to financially support local needs—with U-Fund Managers, who oversee and manage those needs. The primary goal is to simplify the process of viewing, funding, and managing charitable needs through an intuitive online platform.
+
+The application’s most important user groups are:
+
+Helpers, who browse and fund needs.
+
+U-Fund Managers, who create, edit, and maintain records of needs.
+
+Through this system, users can easily view available needs, add them to a funding basket, and complete funding transactions, while managers maintain the data for these needs through an administrative interface.
+
 ### Glossary and Acronyms
 > _**[Sprint 2 & 4]** Provide a table of terms and acronyms._
 
@@ -42,9 +52,57 @@ This section describes the features of the application.
 
 ### Definition of MVP
 > _**[Sprint 2 & 4]** Provide a simple description of the Minimum Viable Product._
+The Minimum Viable Product (MVP) for the U-Fund application provides a working prototype that allows both Helpers and U-Fund Managers to perform their basic roles. The MVP includes minimal authentication, needs management, and persistent data storage through file I/O rather than a database.
+
+The MVP ensures that:
+
+Users can log in and out (as a Helper or Manager).
+
+Helpers can view and fund needs.
+
+Managers can create and maintain need data.
+
+All changes persist between sessions through saved files.
 
 ### MVP Features
 >  _**[Sprint 4]** Provide a list of top-level Epics and/or Stories of the MVP._
+1. Minimal Authentication
+
+Simple login system with minimal credential handling.
+
+U-Fund Manager logs in using the reserved username admin.
+
+Any other username is treated as a Helper.
+
+System behavior changes based on user type (Helper or Manager).
+
+Full credential management and session control are not required at this stage.
+
+2. Helper Functionality
+
+View a complete list of needs.
+
+Search for specific needs by name or category.
+
+Add or remove needs from a personal funding basket.
+
+Check out and fund all needs currently in their basket.
+
+3. Needs Management (U-Fund Manager)
+
+Add, remove, or edit needs within the needs cupboard.
+
+Manage the master list of available needs.
+
+Cannot view or access any helper’s funding basket.
+
+4. Data Persistence
+
+All data must persist through file storage.
+
+When a user logs out and logs back in, they will see updates made by previous users.
+
+File I/O replaces database usage for this semester to maintain simplicity.
 
 ### Enhancements
 > _**[Sprint 4]** Describe what enhancements you have implemented for the project._
@@ -54,7 +112,7 @@ This section describes the features of the application.
 
 This section describes the application domain.
 
-![Domain Model](domain-model-placeholder.png)
+![Domain Model](domainAnalysisTeam.png)
 
 > _**[Sprint 2 & 4]** Provide a high-level overview of the domain for this application. You
 > can discuss the more important domain entities and their relationship
