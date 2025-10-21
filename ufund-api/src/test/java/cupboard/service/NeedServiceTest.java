@@ -1,6 +1,8 @@
 package cupboard.service;
 
 import cupboard.model.Need;
+import cupboard.persistence.NeedFileDAO;
+import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
@@ -16,7 +18,11 @@ class NeedServiceTest {
 
     @BeforeEach
     void setUp() {
-        service = new NeedService();
+        // Use a file-backed DAO pointed at a test-specific file so persistence
+        // wiring compiles and the service can operate normally in unit tests.
+        ObjectMapper mapper = new ObjectMapper();
+        NeedFileDAO dao = new NeedFileDAO(mapper, "target/test-data/needs-test.json");
+        service = new NeedService(dao);
     }
 
     @Test
