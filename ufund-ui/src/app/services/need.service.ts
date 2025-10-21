@@ -1,7 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable } from 'rxjs';
 import { MessageService } from './message.service';
+import { AuthService } from './auth.service';
 
 export interface Need {
   name: string;
@@ -12,7 +13,11 @@ export interface Need {
 
 @Injectable({ providedIn: 'root' })
 export class NeedService {
-  constructor(private http: HttpClient, private messages: MessageService) {}
+  constructor(
+    private http: HttpClient,
+    private messages: MessageService,
+    private auth: AuthService
+  ) {}
 
   list(): Observable<Need[]> {
     this.log('fetched needs');
@@ -30,9 +35,16 @@ export class NeedService {
     return this.http.get<Need[]>(`/api/needs/search?q=${encodeURIComponent(term)}`);
   }
 
+  create(need: Need): Observable<Need> {
+    return this.http.post<Need>('/api/needs', need, { headers: this.auth.headersWithUser() });
+  }
+
   update(name: string, need: Need): Observable<Need> {
-    this.log(`update need name=${name}`);
-    return this.http.put<Need>(`/api/needs/${encodeURIComponent(name)}`, need);
+    return this.http.put<Need>(`/api/needs/${encodeURIComponent(name)}`, need, { headers: this.auth.headersWithUser() });
+  }
+
+  remove(name: string): Observable<void> {
+    return this.http.delete<void>(`/api/needs/${encodeURIComponent(name)}`, { headers: this.auth.headersWithUser() });
   }
 
   private log(msg: string) { this.messages.add(`NeedService: ${msg}`); }
