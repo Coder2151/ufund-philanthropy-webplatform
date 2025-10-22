@@ -1,8 +1,18 @@
 <div class="container">
-  <h1>{{title}}</h1>
-  <nav>
+  <h1>Tour of Needs</h1>
+
+  <nav *ngIf="auth.isLoggedIn(); else loggedOut">
     <a routerLink="/dashboard">Dashboard</a>
     <a routerLink="/needs">Needs</a>
+    <a routerLink="/basket" *ngIf="auth.isHelper()">Basket</a>
+    <a routerLink="/admin" *ngIf="auth.isManager()">Admin</a>
+    <span style="margin-left:1rem">User: {{auth.identity().username}} ({{auth.identity().role}})</span>
+    <button (click)="onLogout()">Logout</button>
   </nav>
+
+  <ng-template #loggedOut>
+    <nav><a routerLink="/login">Login</a></nav>
+  </ng-template>
+
   <router-outlet></router-outlet>
 </div>

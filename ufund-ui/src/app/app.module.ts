@@ -12,6 +12,11 @@ import { NeedDetailComponent } from './need-detail/need-detail.component';
 import { MessagesComponent } from './messages/messages.component';
 import { NeedSearchComponent } from './need-search/need-search.component';
 
+// New components
+import { LoginComponent } from './login/login.component';
+import { AdminComponent } from './admin/admin.component';
+import { BasketComponent } from './basket/basket.component';
+
 @NgModule({
   declarations: [
     AppComponent,
@@ -19,7 +24,10 @@ import { NeedSearchComponent } from './need-search/need-search.component';
     NeedsComponent,
     NeedDetailComponent,
     MessagesComponent,
-    NeedSearchComponent
+    NeedSearchComponent,
+    LoginComponent,
+    AdminComponent,
+    BasketComponent
   ],
   imports: [
     BrowserModule,
@@ -30,4 +38,4 @@ import { NeedSearchComponent } from './need-search/need-search.component';
   providers: [],
   bootstrap: [AppComponent]
 })
-export class AppModule { }
+export class AppModule {}
