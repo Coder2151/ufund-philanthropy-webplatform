@@ -47,6 +47,9 @@ public class BasketController {
      */
     @GetMapping
     public ResponseEntity<Basket> get(@RequestHeader("X-User") String user) {
+        if (user != null && "admin".equalsIgnoreCase(user.trim())) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(service.get(user));
     }
 
@@ -62,6 +65,9 @@ public class BasketController {
     public ResponseEntity<Basket> add(@RequestHeader("X-User") String user,
                                       @PathVariable String name,
                                       @RequestParam(name = "qty", required = false) Integer qty) {
+        if (user != null && "admin".equalsIgnoreCase(user.trim())) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(service.add(user, name, qty));
     }
 
@@ -77,6 +83,9 @@ public class BasketController {
     public ResponseEntity<Basket> remove(@RequestHeader("X-User") String user,
                                          @PathVariable String name,
                                          @RequestParam(name = "qty", required = false) Integer qty) {
+        if (user != null && "admin".equalsIgnoreCase(user.trim())) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(service.remove(user, name, qty));
     }
 
@@ -88,6 +97,9 @@ public class BasketController {
      */
     @PostMapping("/checkout")
     public ResponseEntity<Basket> checkout(@RequestHeader("X-User") String user) {
+        if (user != null && "admin".equalsIgnoreCase(user.trim())) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(service.checkout(user));
     }
 }

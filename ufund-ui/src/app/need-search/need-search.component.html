@@ -1,0 +1,8 @@
+<h3>Need Search</h3>
+<input [(ngModel)]="q" (keyup.enter)="search()" placeholder="search needs"/>
+<button (click)="search()">Search</button>
+<ul>
+  <li *ngFor="let n of (results$ | async)">
+    <a [routerLink]="['/detail', n.name]">{{n.name}}</a>
+  </li>
+</ul>

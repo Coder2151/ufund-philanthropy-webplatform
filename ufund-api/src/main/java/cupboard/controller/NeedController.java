@@ -43,7 +43,11 @@ public class NeedController {
     }
 
     @PostMapping
-    public ResponseEntity<Need> create(@RequestBody Need need) {
+    public ResponseEntity<Need> create(@RequestHeader(value = "X-User", required = false) String user,
+                                       @RequestBody Need need) {
+        if (user == null || !"admin".equalsIgnoreCase(user)) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(service.createNeed(need));
     }
 
@@ -93,7 +97,11 @@ public class NeedController {
      */
 
     @PutMapping("/{name}")
-    public ResponseEntity<Need> update(@PathVariable String name, @RequestBody Need updated) {
+    public ResponseEntity<Need> update(@RequestHeader(value = "X-User", required = false) String user,
+                                       @PathVariable String name, @RequestBody Need updated) {
+        if (user == null || !"admin".equalsIgnoreCase(user)) {
+            return ResponseEntity.status(403).build();
+        }
         return ResponseEntity.ok(service.updateNeed(name, updated));
     }
 
@@ -106,7 +114,11 @@ public class NeedController {
      */
 
     @DeleteMapping("/{name}")
-    public ResponseEntity<Void> delete(@PathVariable String name) {
+    public ResponseEntity<Void> delete(@RequestHeader(value = "X-User", required = false) String user,
+                                       @PathVariable String name) {
+        if (user == null || !"admin".equalsIgnoreCase(user)) {
+            return ResponseEntity.status(403).build();
+        }
         return service.deleteNeed(name) ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
     }
 }

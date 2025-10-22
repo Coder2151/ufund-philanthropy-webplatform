@@ -1,0 +1,12 @@
+<h2>My Needs</h2>
+<ul class="needs">
+  <li *ngFor="let n of needs" (click)="onSelect(n)"
+      [class.selected]="n === selected">
+    <span class="badge">{{n.type}}</span> {{n.name}} (qty {{n.quantity}})
+  </li>
+</ul>
+
+<div *ngIf="selected">
+  <h3>{{selected.name | uppercase}} Details</h3>
+  <button (click)="gotoDetail()">View Details</button>
+</div>

@@ -32,7 +32,7 @@ class NeedControllerTest {
         when(service.createNeed(ArgumentMatchers.any(Need.class))).thenReturn(need);
 
         // Invoke
-        var response = controller.create(need);
+        var response = controller.create("admin", need);
 
         // Analyze
         assertNotNull(response);
@@ -93,7 +93,7 @@ class NeedControllerTest {
         when(service.updateNeed(eq("blanket"), any(Need.class))).thenReturn(updated);
 
         // Invoke
-        var response = controller.update("blanket", updated);
+        var response = controller.update("admin", "blanket", updated);
 
         // Analyze
     assertEquals(200, response.getStatusCode().value());
@@ -107,7 +107,7 @@ class NeedControllerTest {
         when(service.deleteNeed("blanket")).thenReturn(true);
 
         // Invoke
-        var response = controller.delete("blanket");
+        var response = controller.delete("admin", "blanket");
 
         // Analyze
     assertEquals(200, response.getStatusCode().value());
@@ -120,11 +120,40 @@ class NeedControllerTest {
         when(service.deleteNeed("nope")).thenReturn(false);
 
         // Invoke
-        var response = controller.delete("nope");
+        var response = controller.delete("admin", "nope");
 
         // Analyze
     assertEquals(404, response.getStatusCode().value());
         verify(service).deleteNeed("nope");
+    }
+
+    @Test
+    void create_nonAdmin_returnsForbidden() {
+        Need need = new Need("blanket", 12.5, 2, "Clothing");
+        when(service.createNeed(ArgumentMatchers.any(Need.class))).thenReturn(need);
+
+        var response = controller.create("bob", need);
+        assertEquals(403, response.getStatusCode().value());
+        verify(service, times(0)).createNeed(any());
+    }
+
+    @Test
+    void update_nonAdmin_returnsForbidden() {
+        Need updated = new Need("blanket", 10.0, 5, "Clothing");
+        when(service.updateNeed(eq("blanket"), any(Need.class))).thenReturn(updated);
+
+        var response = controller.update("alice", "blanket", updated);
+        assertEquals(403, response.getStatusCode().value());
+        verify(service, times(0)).updateNeed(anyString(), any());
+    }
+
+    @Test
+    void delete_nonAdmin_returnsForbidden() {
+        when(service.deleteNeed("blanket")).thenReturn(true);
+
+        var response = controller.delete("charlie", "blanket");
+        assertEquals(403, response.getStatusCode().value());
+        verify(service, times(0)).deleteNeed(anyString());
     }
 
 }

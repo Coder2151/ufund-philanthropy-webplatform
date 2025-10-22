@@ -1,0 +1,23 @@
+<h2>Basket</h2>
+<div *ngIf="auth.isHelper(); else nope">
+  <label>Add need:
+    <select #nsel>
+      <option *ngFor="let n of names" [value]="n">{{n}}</option>
+    </select>
+  </label>
+  <button (click)="add(nsel.value)">Add</button>
+
+  <ul>
+    <li *ngFor="let it of basket?.items">
+      {{it.name}} — qty: {{it.quantity}}
+      <button (click)="remove(it.name, 1)">-1</button>
+      <button (click)="remove(it.name)">Remove all</button>
+    </li>
+  </ul>
+
+  <button (click)="checkout()">Checkout</button>
+  <p>{{msg}}</p>
+</div>
+<ng-template #nope>
+  <p>Helper only.</p>
+</ng-template>

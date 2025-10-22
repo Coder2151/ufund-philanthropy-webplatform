@@ -1,0 +1,12 @@
+<h2>Admin</h2>
+<div *ngIf="auth.isManager(); else nope">
+  <label>Name <input [(ngModel)]="model.name"></label><br>
+  <label>Cost <input type="number" [(ngModel)]="model.cost"></label><br>
+  <label>Quantity <input type="number" [(ngModel)]="model.quantity"></label><br>
+  <label>Type <input [(ngModel)]="model.type"></label><br>
+  <button (click)="add()">Add Need</button>
+  <p>{{message}}</p>
+</div>
+<ng-template #nope>
+  <p>Manager only.</p>
+</ng-template>
