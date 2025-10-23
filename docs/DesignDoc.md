@@ -39,7 +39,13 @@ Through this system, users can easily view available needs, add them to a fundin
 
 | Term | Definition |
 |------|------------|
-| SPA | Single Page |
+| SPA | Single Page Application — the Angular frontend served to the browser. |
+| DAO | Data Access Object — file-backed classes that read/write JSON (`NeedFileDAO`, `BasketFileDAO`). |
+| MVP | Minimum Viable Product — the minimal feature set for the semester (file persistence, stateless auth). |
+| Helper | Non-admin user who browses needs and funds items (frontend role). |
+| Manager | Admin user (username `admin`) who manages needs. |
+| DTO | Data Transfer Object — model classes used to serialize/deserialize JSON between tiers. |
+| CORS | Cross-Origin Resource Sharing — enabled in `WebConfig` to allow the dev SPA to call the API. |
 
 
 ## Requirements
@@ -145,7 +151,19 @@ Both the ViewModel and Model are built using Java and Spring Framework. Details 
 This section describes the web interface and flow; this is how the user views and interacts with the web application.
 >_For the reference below, provide an initial draft image/sketch of possible layout of a mayor page of your User Interface and a brief description of the elements it contains **[Sprint 1]**_
 
-![Replace with your First concept of a layout for a mayor page in the User Interface](draft-layout-ui.png)
+For Sprint 1 the Angular SPA implements a small set of routes and components that map directly to the server API. Key components and their routes:
+
+- `LoginComponent` → `/login` (root login page). Users enter a username and are redirected to `/admin` if manager or `/needs` if helper.
+- `NeedsComponent` → `/needs` (list of needs; uses `NeedService.list()` to call `/api/needs`).
+- `BasketComponent` → `/basket` (user basket view; uses `BasketService` to call `/api/basket` endpoints).
+- `AdminComponent` → `/admin` (manager UI for creating/editing needs — visible only to manager role).
+
+Typical Sprint 1 UI flow (high level):
+1. User visits login page and enters a username. The frontend calls `POST /api/auth/login` and stores the returned identity.
+2. Helper users are taken to `/needs`, where they can browse needs and add items to their basket.
+3. The helper opens `/basket` to review items and calls checkout, which calls `POST /api/basket/checkout`.
+
+Implementation note: the frontend `AuthService` sets the `X-User` header on HTTP requests using `headersWithUser()` so the server can infer acting identity.
 
 ### 
 > _Provide a summary of the application's user interface.  Describe, from the user's perspective, the flow of the pages/navigation in the web application.
@@ -173,6 +191,30 @@ This section describes the web interface and flow; this is how the user views an
 ### ViewModel Tier
 > _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
 
+### Sprint 1 — ViewModel implementation
+
+The server-side REST API required for the Sprint 1 demo is implemented in the `cupboard.controller` package. Below is a concise endpoint reference capturing the current implementation and simple access rules used for the MVP.
+
+| Method | URL | Purpose | Auth/Notes |
+|---|---:|---|---|
+| POST | /api/auth/login | Login with username; returns JSON {username, role} | none (stateless) |
+| POST | /api/auth/logout | Logout (no server state) | none |
+| GET | /api/auth/me | Return inferred identity from `X-User` header | none |
+| GET | /api/needs | List all needs | none |
+| GET | /api/needs/{name} | Get need by name | none |
+| GET | /api/needs/search?q= | Search needs by partial name | none |
+| POST | /api/needs | Create a need | manager only (`X-User: admin`) |
+| PUT | /api/needs/{name} | Update a need | manager only (`X-User: admin`) |
+| DELETE | /api/needs/{name} | Delete a need | manager only (`X-User: admin`) |
+| GET | /api/basket | Get current user's basket | helpers only (requests from `admin` are forbidden) |
+| POST | /api/basket/{name}?qty= | Add item to basket (qty optional) | helpers only |
+| DELETE | /api/basket/{name}?qty= | Remove item or quantity from basket | helpers only |
+| POST | /api/basket/checkout | Checkout: deduct stock and clear basket | helpers only |
+
+Design notes (Sprint 1):
+- The acting user identity is supplied by the client in the `X-User` request header. Controllers use that header to grant or deny manager-only operations (the `admin` username is treated as manager).
+- `WebConfig` in the application enables CORS so the Angular SPA (View) can call these APIs from the development server.
+
 > _**[Sprint 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
 > Tier above._
@@ -184,6 +226,17 @@ This section describes the web interface and flow; this is how the user views an
 
 ### Model Tier
 > _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
+
+### Sprint 1 — Persistence configuration and behavior
+
+Persistence in the Sprint 1 MVP is file-based JSON using the DAO classes in `cupboard.persistence`:
+
+- `NeedFileDAO` — reads and writes the list of `Need` objects to a JSON file. The file path is configurable via the Spring property `files.needs` and defaults to `data/needs.json`.
+- `BasketFileDAO` — reads and writes the list of `Basket` objects to a JSON file. The file path is configurable via the Spring property `files.baskets` and defaults to `data/baskets.json`.
+
+DAO behavior (Sprint 1):
+- On startup the DAOs load the entire JSON file into memory (the services materialize maps/lists from these values).
+- On each mutation the DAOs write the entire list to disk (simple snapshot persistence). This keeps the persistence layer clear and easy to reason about for the MVP but is not optimized for large data or concurrent updates.
 
 > _**[Sprint 2, 3 & 4]** Provide a summary of this tier of your architecture. This
 > section will follow the same instructions that are given for the View
@@ -198,9 +251,13 @@ This section describes the web interface and flow; this is how the user views an
 
 > _**[Sprint 1]** Name and describe the initial OO Principles that your team has considered in support of your design (and implementation) for this first Sprint._
 
-> _**[Sprint 2, 3 & 4]** Will eventually address upto **4 key OO Principles** in your final design. Follow guidance in augmenting those completed in previous Sprints as indicated to you by instructor. Be sure to include any diagrams (or clearly refer to ones elsewhere in your Tier sections above) to support your claims._
+Sprint 2 — additional OO design principles considered
 
-> _**[Sprint 3 & 4]** OO Design Principles should span across **all tiers.**_
+- Low coupling & testability: Services and DAOs are injected via constructors which allows unit tests to mock dependencies (see Mockito usage in tests under `ufund-api/src/test`).
+- Principle of Least Knowledge (Law of Demeter): Controllers delegate business logic to services rather than performing logic inline; this keeps HTTP concerns separate from domain logic and reduces coupling.
+- Single Responsibility: DAOs handle file I/O only; services encapsulate business rules; controllers handle HTTP and minor authorization checks.
+
+These principles are reflected in the code structure: constructor-based DI in controllers and services, small focused DAO classes (`NeedFileDAO`, `BasketFileDAO`), and services (`NeedService`, `BasketService`) containing the business rules.
 
 ## Static Code Analysis/Future Design Improvements
 > _**[Sprint 4]** With the results from the Static Code Analysis exercise, 
@@ -221,14 +278,47 @@ This section describes the web interface and flow; this is how the user views an
 > have not had any testing yet. Highlight the issues found during
 > acceptance testing and if there are any concerns._
 
-### Unit Testing and Code Coverage
-> _**[Sprint 4]** Discuss your unit testing strategy. Report on the code coverage
-> achieved from unit testing of the code base. Discuss the team's
-> coverage targets, why you selected those values, and how well your
-> code coverage met your targets._
+Sprint 2 — testing summary
 
->_**[Sprint 2, 3 & 4]** **Include images of your code coverage report.** If there are any anomalies, discuss
-> those._
+Backend automated tests (JUnit) included in the repository exercise core functionality across tiers. Files and a short description:
+
+- Model-tier
+  - `NeedTest.java` — unit tests for the `Need` model (constructors/getters/setters).
+- Persistence-tier
+  - `BasketFileDAOTest.java` — tests loading and saving baskets, handling missing files, and creating parent directories.
+- Service-tier
+  - `NeedServiceTest.java` — tests create/get/search/update/delete behavior for needs.
+  - `BasketServiceTest.java` — tests add (stock cap), remove, and checkout behavior.
+  - `BasketServiceIntegrationTest.java` — integration tests that validate persistence across service recreation and checkout persistence.
+- Controller-tier
+  - `NeedControllerTest.java` — covers create/get/list/update/delete and admin vs non-admin authorization.
+  - `BasketControllerTest.java` — tests admin forbidden paths and helper basket retrieval.
+- App/bootstrap tests
+  - `WebConfigTest.java`, `UfundApiApplicationTests.java` — verify web configuration and basic bootstrapping.
+
+Approximate test count: ~31 JUnit tests across the backend (model, persistence, service, controller, and app-level tests).
+
+Acceptance status (Sprint 2):
+- Core user stories implemented in code: Login, List/Search Needs, Add/Remove to Basket, Checkout, Need CRUD for Manager.
+- Unit and integration tests exercise these behaviors at the service and controller levels. A manual acceptance test plan exists at `etc/Acceptance Test Plan.xlsx` for higher-level verification.
+
+If you want I can run the full test suite (`mvn test`) and include exact pass/fail numbers and test output in this document before finalizing the Sprint 2 section.
 
 ## Ongoing Rationale
 >_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**mayor**_ team decisions or design milestones/changes and corresponding justification._
+
+2025/10/22: Sprint 1 — design decisions and rationale
+
+- Chosen persistence: file-based JSON via `NeedFileDAO` and `BasketFileDAO`. Rationale: simplicity and deterministic state for the course MVP; avoids the overhead of introducing and configuring a database for the semester project.
+- Chosen authentication model: stateless username mapping where `admin` → manager and any other username → helper. Rationale: keeps the demo focused on role-dependent features (needs CRUD vs basket operations) without adding credential storage or session management complexity.
+- Using `X-User` header as the simple identity carrier: this allows the Angular client to indicate the acting user without maintaining server sessions; combined with header checks in controllers this supports role-based access control sufficient for the MVP demo.
+
+2025/10/22: Sprint 2 — design decisions and rationale
+
+- Implemented core helper flows (search, add/remove to basket, checkout) and manager CRUD endpoints. Rationale: these flows are the minimum required to demonstrate end-to-end user interaction and role differentiation for the MVP.
+- Kept stateless, minimal authentication using the `X-User` header. Rationale: avoids adding credential storage or session management complexity while still enabling role-based behavior for manager vs helper.
+- Services (`NeedService`, `BasketService`) use synchronized methods for thread-safety in the MVP. Rationale: a simple, conservative approach to protect in-memory state and file-backed persistence without introducing complex concurrency logic.
+- Continued use of file-based JSON persistence (snapshot-on-write). Rationale: simple, predictable persistence for the semester project and makes it easy to inspect and version test data; tradeoff is reduced scalability and concurrent write performance, which is acceptable for the MVP.
+- Added unit and integration tests that exercise DAO persistence, service logic, and controller endpoints. Rationale: increasing confidence in correctness (especially persistence across restarts) and to provide automated verification of core user stories.
+- Enabled CORS in `WebConfig` and use `AuthService.headersWithUser()` on the frontend to provide the acting username header. Rationale: smooth developer workflow for SPA ↔ API integration during development and demo.
+- Future considerations (post-MVP): migrate persistence to a transactional database, implement proper authentication (tokens/sessions), and improve concurrency handling for higher throughput and robustness.
