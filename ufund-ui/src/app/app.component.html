@@ -1,18 +1,59 @@
-<div class="container">
-  <h1>Tour of Needs</h1>
+<div class="app-container">
+  <header role="banner">
+    <nav class="main-nav" role="navigation" aria-label="Main navigation">
+      <div class="nav-brand">
+        <h1>UFund Giving</h1>
+      </div>
 
-  <nav *ngIf="auth.isLoggedIn(); else loggedOut">
-    <a routerLink="/dashboard">Dashboard</a>
-    <a routerLink="/needs">Needs</a>
-    <a routerLink="/basket" *ngIf="auth.isHelper()">Basket</a>
-    <a routerLink="/admin" *ngIf="auth.isManager()">Admin</a>
-    <span style="margin-left:1rem">User: {{auth.identity().username}} ({{auth.identity().role}})</span>
-    <button (click)="onLogout()">Logout</button>
-  </nav>
+      <div class="nav-links" *ngIf="auth.isLoggedIn(); else loggedOut">
+        <a routerLink="/dashboard" routerLinkActive="active" aria-label="Dashboard">
+          <i class="fa fa-home" aria-hidden="true"></i>
+          <span>Dashboard</span>
+        </a>
+        <a routerLink="/needs" routerLinkActive="active" aria-label="View needs">
+          <i class="fa fa-list" aria-hidden="true"></i>
+          <span>Needs</span>
+        </a>
+        <a routerLink="/basket" *ngIf="auth.isHelper()" routerLinkActive="active" aria-label="View basket">
+          <i class="fa fa-shopping-basket" aria-hidden="true"></i>
+          <span>Basket</span>
+        </a>
+        <a routerLink="/admin" *ngIf="auth.isManager()" routerLinkActive="active" aria-label="Admin panel">
+          <i class="fa fa-cog" aria-hidden="true"></i>
+          <span>Admin</span>
+        </a>
+      </div>
+
+      <div class="nav-user" *ngIf="auth.isLoggedIn()">
+        <div class="user-info" role="status" aria-label="Current user">
+          <i class="fa fa-user" aria-hidden="true"></i>
+          <span>{{auth.identity().username}}</span>
+          <span class="user-role">({{auth.identity().role}})</span>
+        </div>
+        <button class="btn-logout" (click)="onLogout()" aria-label="Logout">
+          <i class="fa fa-sign-out" aria-hidden="true"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </nav>
+  </header>
 
   <ng-template #loggedOut>
-    <nav><a routerLink="/login">Login</a></nav>
+    <div class="nav-links">
+      <a routerLink="/login" routerLinkActive="active" aria-label="Login to your account">
+        <i class="fa fa-sign-in" aria-hidden="true"></i>
+        <span>Login</span>
+      </a>
+    </div>
   </ng-template>
 
-  <router-outlet></router-outlet>
+  <main class="container" role="main">
+    <router-outlet></router-outlet>
+  </main>
+
+  <footer role="contentinfo">
+    <div class="container">
+      <p>&copy; 2024 UFund Giving. All rights reserved.</p>
+    </div>
+  </footer>
 </div>
