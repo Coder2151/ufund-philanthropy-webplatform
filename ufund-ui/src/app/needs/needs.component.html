@@ -2,11 +2,21 @@
 <ul class="needs">
   <li *ngFor="let n of needs" (click)="onSelect(n)"
       [class.selected]="n === selected">
-    <span class="badge">{{n.type}}</span> {{n.name}} (qty {{n.quantity}})
+    <span class="badge">{{n.type}}</span>
+    {{n.name}} (qty {{n.quantity}})
+
+    <!-- Manager-only remove button -->
+    <button *ngIf="auth?.isManager()"
+            (click)="$event.stopPropagation(); onDelete(n.name)"
+            title="Remove need"
+            style="margin-left: 1rem">Remove</button>
   </li>
 </ul>
 
 <div *ngIf="selected">
   <h3>{{selected.name | uppercase}} Details</h3>
   <button (click)="gotoDetail()">View Details</button>
+  
+  <!-- Also show remove on details for managers -->
+  <button *ngIf="auth?.isManager()" (click)="onDelete(selected.name)" style="margin-left:1rem">Remove Need</button>
 </div>
