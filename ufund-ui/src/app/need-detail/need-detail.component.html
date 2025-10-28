@@ -4,12 +4,33 @@
   <div><span>Cost: </span>${{need.cost}}</div>
   <div><span>Quantity: </span>{{need.quantity}}</div>
 
-  <h3>Edit</h3>
-  <label>Name: <input [(ngModel)]="edit.name" placeholder="name"/></label><br/>
-  <label>Cost: <input type="number" [(ngModel)]="edit.cost"/></label><br/>
-  <label>Quantity: <input type="number" [(ngModel)]="edit.quantity"/></label><br/>
-  <label>Type: <input [(ngModel)]="edit.type"/></label><br/>
+  <!-- Manager view: show edit form -->
+  <div *ngIf="auth.isManager()">
+    <h3>Edit</h3>
+    <label>Name: <input [(ngModel)]="edit.name" placeholder="name"/></label><br/>
+    <label>Cost: <input type="number" [(ngModel)]="edit.cost"/></label><br/>
+    <label>Quantity: <input type="number" [(ngModel)]="edit.quantity"/></label><br/>
+    <label>Type: <input [(ngModel)]="edit.type"/></label><br/>
 
-  <button (click)="save()">Save</button>
-  <button (click)="goBack()">Back</button>
+    <button (click)="save()">Save</button>
+  </div>
+
+  <!-- Helper view: show add to basket -->
+  <div *ngIf="auth.isHelper()">
+    <h3>Add to Basket</h3>
+    <label>
+      Quantity: 
+      <input type="number" 
+             [(ngModel)]="addQty" 
+             min="1" 
+             [max]="need.quantity"
+             [disabled]="need.quantity < 1"/>
+    </label><br/>
+    <button (click)="addToBasket()" 
+            [disabled]="addQty < 1 || addQty > need.quantity">
+      Add to Basket
+    </button>
+  </div>
+
+  <button (click)="goBack()" style="margin-top: 1rem">Back</button>
 </div>
