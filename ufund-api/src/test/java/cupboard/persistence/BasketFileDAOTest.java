@@ -1,6 +1,10 @@
 package cupboard.persistence;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.nio.file.StandardOpenOption;
+import java.nio.charset.StandardCharsets;
 import cupboard.model.Basket;
 import cupboard.model.BasketItem;
 import org.junit.jupiter.api.BeforeEach;
@@ -23,6 +27,16 @@ class BasketFileDAOTest {
     @BeforeEach
     void setUp() {
         mapper = new ObjectMapper();
+        // Ensure test data exists even after a clean: create target/test-data and write expected JSON
+        try {
+            Path p = Path.of(TEST_PATH);
+            if (!Files.exists(p.getParent())) Files.createDirectories(p.getParent());
+            String contents = "[\n  {\n    \"username\": \"helper1\",\n    \"items\": [\n      { \"name\": \"water\", \"quantity\": 2 },\n      { \"name\": \"socks\", \"quantity\": 1 }\n    ]\n  },\n  {\n    \"username\": \"helper2\",\n    \"items\": [\n      { \"name\": \"socks\", \"quantity\": 1 }\n    ]\n  }\n]\n";
+            Files.write(p, contents.getBytes(StandardCharsets.UTF_8), StandardOpenOption.CREATE, StandardOpenOption.TRUNCATE_EXISTING);
+        } catch (Exception e) {
+            // If writing fails let the test construction proceed; tests will fail visibly
+        }
+
         dao = new BasketFileDAO(mapper, TEST_PATH);
     }
 

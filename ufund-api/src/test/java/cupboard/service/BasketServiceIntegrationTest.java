@@ -10,6 +10,8 @@ import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -25,6 +27,12 @@ class BasketServiceIntegrationTest {
     @BeforeEach
     void setUp() {
         // Use real DAO but mock NeedService since we're testing persistence
+        // Ensure the integration test data file starts clean to avoid interference
+        try {
+            Path p = Path.of(TEST_PATH);
+            if (Files.exists(p)) Files.delete(p);
+        } catch (Exception ignored) {}
+
         dao = new BasketFileDAO(new ObjectMapper(), TEST_PATH);
         needService = Mockito.mock(NeedService.class);
         service = new BasketService(dao, needService);
