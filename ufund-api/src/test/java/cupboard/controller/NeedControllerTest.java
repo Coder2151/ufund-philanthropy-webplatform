@@ -87,6 +87,22 @@ class NeedControllerTest {
     }
 
     @Test
+    void search_returnsFilteredResults() {
+        // Setup
+    Need n1 = new Need("blanket", 12.5, 2, "Clothing");
+    when(service.searchNeeds("blank")).thenReturn(List.of(n1));
+
+        // Invoke
+        var response = controller.search("blank");
+
+        // Analyze
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(1, response.getBody().size());
+        assertEquals("blanket", response.getBody().get(0).getName());
+        verify(service).searchNeeds("blank");
+    }
+
+    @Test
     void update_happyPath_returnsUpdated() {
         // Setup
         Need updated = new Need("blanket", 10.0, 5, "Clothing");
