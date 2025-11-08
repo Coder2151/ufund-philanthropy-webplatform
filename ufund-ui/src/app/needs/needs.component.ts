@@ -1,42 +1,105 @@
-import { Component, OnInit } from '@angular/core';
-import { NeedService, Need } from '../services/need.service';
-import { Router } from '@angular/router';
-import { AuthService } from '../services/auth.service';
+/**
+ * NeedsComponent — Helper-facing Needs list
+ *
+ * v1.1 — Adds search, category filters, sort (priority/neededBy),
+ *        and uses PriorityBadge next to each item.
+ *
+ * @version 1.1
+ */
+import { Component, OnInit, signal, computed } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { FormsModule } from '@angular/forms';
+import { Need, NeedService } from '../services/need.service';
+import { PriorityBadgeComponent } from '../shared/priority-badge/priority-badge.component';
 
-@Component({
+@Component(
+  {
   selector: 'app-needs',
-  templateUrl: './needs.component.html'
-})
-export class NeedsComponent implements OnInit {
-  needs: Need[] = [];
-  selected?: Need;
+  standalone: true,
+  imports: [CommonModule, FormsModule, PriorityBadgeComponent],
+  templateUrl: './needs.component.html',
+  styleUrls: ['./needs.component.css']
+}
+)
+export class NeedsComponent implements OnInit 
+{
 
-  constructor(
-    private needSvc: NeedService,
-    private router: Router,
-    public auth: AuthService
-  ) {}
+  // Hard-coded categories for Sprint 3
+  readonly allCategories = ['Clothing', "Men's", "Women's", "Child's", 'Food', 'Non-Perishable', 'Hygiene'];
 
-  ngOnInit(): void { this.getNeeds(); }
+  // UI state
+  search = signal<string>('');
+  selectedCats = signal<string[]>([]);
+  sortMode = signal<'priorityDesc' | 'neededByAsc'>('priorityDesc');
 
-  getNeeds(): void {
-    this.needSvc.list().subscribe(needs => this.needs = needs);
+  // Data
+  loading = signal<boolean>(false);
+  needs = signal<Need[]>([]);
+  error = signal<string | null>(null);
+
+  empty = computed(() => !this.loading() && this.needs().length === 0);
+
+  constructor(private api: NeedService) 
+  {
+
   }
 
-  onSelect(n: Need): void {
-    this.selected = n;
+  ngOnInit(): void 
+  {
+    this.fetch();
   }
 
-  gotoDetail(): void {
-    if (this.selected) this.router.navigate(['/detail', this.selected.name]);
+  toggleCategory(cat: string): void 
+  {
+    const s = new Set(this.selectedCats());
+    s.has(cat) ? s.delete(cat) : s.add(cat);
+    this.selectedCats.set([...s]);
+    this.fetch();
   }
 
-  onDelete(name: string): void {
-    if (!confirm(`Remove need '${name}'? This cannot be undone.`)) return;
-    this.needSvc.remove(name).subscribe(() => {
-      // Refresh the list and clear selection
-      this.getNeeds();
-      if (this.selected?.name === name) this.selected = undefined;
-    });
+  isSelected(cat: string): boolean 
+  {
+    return this.selectedCats().includes(cat);
+  }
+
+  onEnter(): void { this.fetch(); 
+
+  }
+  onSortChange(): void { this.fetch(); 
+
+  }
+
+  clearFilters(): void 
+  {
+    this.selectedCats.set([]);
+    this.search.set('');
+    this.sortMode.set('priorityDesc');
+    this.fetch();
+  }
+
+  private fetch(): void 
+  {
+    this.loading.set(true);
+    this.error.set(null);
+    this.api.list(
+      {
+      search: this.search().trim() || undefined,
+      categories: this.selectedCats(),
+      sort: this.sortMode()
+    }
+  ).subscribe(
+      {
+      next: (data) => 
+        {
+           this.needs.set(data ?? []); this.loading.set(false); 
+
+      },
+      error: (e) => 
+        {
+          this.error.set(e?.message ?? 'Failed to load needs.'); this.loading.set(false); 
+
+      }
+    }
+  );
   }
 }

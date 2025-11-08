@@ -1,22 +1,42 @@
-<h2>My Needs</h2>
-<ul class="needs">
-  <li *ngFor="let n of needs" (click)="onSelect(n)"
-      [class.selected]="n === selected">
-    <span class="badge">{{n.type}}</span>
-    {{n.name}} (qty {{n.quantity}})
+<h2>Needs</h2>
 
-    <!-- Manager-only remove button -->
-    <button *ngIf="auth?.isManager()"
-            (click)="$event.stopPropagation(); onDelete(n.name)"
-            title="Remove need"
-            style="margin-left: 1rem">Remove</button>
+<section class="toolbar">
+  <input type="search" placeholder="Search…" [(ngModel)]="search()" (keyup.enter)="onEnter()" />
+  <select [(ngModel)]="sortMode()" (change)="onSortChange()">
+    <option value="priorityDesc">Sort: Priority (High→Low)</option>
+    <option value="neededByAsc">Sort: Needed-By (Soonest)</option>
+  </select>
+  <button type="button" (click)="clearFilters()">Clear</button>
+</section>
+
+<section class="filters">
+  <span class="label">Categories:</span>
+  <label *ngFor="let c of allCategories" class="chip" [class.on]="isSelected(c)">
+    <input type="checkbox" [checked]="isSelected(c)" (change)="toggleCategory(c)" />
+    {{ c }}
+  </label>
+</section>
+
+<section *ngIf="loading()">Loading…</section>
+<section *ngIf="error()">{{ error() }}</section>
+<section *ngIf="empty()">No needs match your filters.</section>
+
+<ul class="cards">
+  <li *ngFor="let n of needs()" class="card">
+    <div class="head">
+      <h3>{{ n.name }}</h3>
+      <app-priority-badge [priority]="n.priority"></app-priority-badge>
+    </div>
+    <div class="meta">
+      <span *ngIf="n.neededBy" class="date">Needed by: {{ n.neededBy }}</span>
+      <span class="price">Price: {{ n.price | currency:'USD':'symbol':'1.0-0' }}</span>
+      <span class="qty">Qty: {{ n.quantity }}</span>
+    </div>
+    <div class="cats">
+      <span *ngFor="let c of n.categories" class="cat">{{ c }}</span>
+    </div>
+    <div class="actions">
+      <button type="button">Add to Basket</button>
+    </div>
   </li>
 </ul>
-
-<div *ngIf="selected">
-  <h3>{{selected.name | uppercase}} Details</h3>
-  <button (click)="gotoDetail()">View Details</button>
-  
-  <!-- Also show remove on details for managers -->
-  <button *ngIf="auth?.isManager()" (click)="onDelete(selected.name)" style="margin-left:1rem">Remove Need</button>
-</div>
