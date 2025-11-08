@@ -2,123 +2,69 @@ package cupboard.controller;
 
 import cupboard.model.Need;
 import cupboard.service.NeedService;
-import org.springframework.http.ResponseEntity;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 
+import java.io.IOException;
+import java.util.Arrays;
 import java.util.List;
 
 /**
- * REST Controller for managing community needs in the UFund cupboard system.
- * 
- * This controller provides a complete RESTful API for CRUD operations
- * on Need entities, including creation, retrieval, updating, searching,
- * and deletion of community need items.
- * 
- * All endpoints are prefixed with "/api/needs" and return appropriate
- * HTTP status codes and response entities for client consumption.
- * 
- * @author Aarush Shetty
- * @version 1.0
+ * REST controller for Need resources.
+ *
+ * <p>v1.1 — added filter/sort query parameters and support for
+ * new fields categories/priority/neededBy.</p>
+ *
+ * @author Aarush Shetty Updated by Alan Wheeler
+ * @version 1.1
  */
-
-
 @RestController
-@RequestMapping("/api/needs")
+@RequestMapping(path = "/api/needs", produces = MediaType.APPLICATION_JSON_VALUE)
 public class NeedController {
-
-    /**
-     * Creates a new community need in the cupboard.
-     * 
-     * @param need the Need object to create, provided in the request body
-     * @return ResponseEntity containing the created Need with HTTP 200 status
-     */
 
     private final NeedService service;
 
-    /**
-     * Constructor-based injection: easier to test and preferred for required dependencies.
-     */
-    public NeedController(NeedService service) {
+    public NeedController(NeedService service) 
+    {
         this.service = service;
     }
 
-    @PostMapping
-    public ResponseEntity<Need> create(@RequestHeader(value = "X-User", required = false) String user,
-                                       @RequestBody Need need) {
-        if (user == null || !"admin".equalsIgnoreCase(user)) {
-            return ResponseEntity.status(403).build();
-        }
-        return ResponseEntity.ok(service.createNeed(need));
-    }
-
     /**
-     * Retrieves a specific need by its unique name.
-     * 
-     * @param name the unique identifier of the need to retrieve
-     * @return ResponseEntity with the found Need (HTTP 200) or 
-     *         HTTP 404 if no need with the given name exists
+     * List needs with optional search, category filter, and sort mode.
+     *
+     * @param search case-insensitive contains on name/type (optional)
+     * @param categories CSV list of category names (optional)
+     * @param sort "priorityDesc" (default) or "neededByAsc"
      */
-
-    @GetMapping("/{name}")
-    public ResponseEntity<Need> get(@PathVariable String name) {
-        Need need = service.getNeed(name);
-        return need != null ? ResponseEntity.ok(need) : ResponseEntity.notFound().build();
-    }
-
-    /**
-     * Searches for needs matching a partial name.
-     * 
-     * @param q the partial name query string to search for
-     * @return ResponseEntity containing a list of matching Needs with HTTP 200 status
-     */
-
-    @GetMapping("/search")
-    public ResponseEntity<List<Need>> search(@RequestParam String q) {
-        return ResponseEntity.ok(service.searchNeeds(q));
-    }
-
-    /**
-     * Lists all needs currently in the cupboard.
-     * 
-     * @return ResponseEntity containing a list of all Needs with HTTP 200 status
-     */
-
     @GetMapping
-    public ResponseEntity<List<Need>> listAll() {
-        return ResponseEntity.ok(service.listAll());
+    public List<Need> list(
+            @RequestParam(value = "search", required = false) String search,
+            @RequestParam(value = "categories", required = false) String categories,
+            @RequestParam(value = "sort", required = false) String sort
+    ) throws IOException 
+    {
+        List<String> cats = (categories == null || categories.isBlank())
+                ? null
+                : Arrays.stream(categories.split(","))
+                        .map(String::trim)
+                        .filter(s -> !s.isBlank())
+                        .toList();
+        return service.list(search, cats, sort);
     }
 
-    /**
-     * Updates an existing need identified by its name.
-     * 
-     * @param name the unique identifier of the need to update
-     * @param updated the Need object with updated properties, provided in the request body
-     * @return ResponseEntity containing the updated Need with HTTP 200 status
-     */
-
-    @PutMapping("/{name}")
-    public ResponseEntity<Need> update(@RequestHeader(value = "X-User", required = false) String user,
-                                       @PathVariable String name, @RequestBody Need updated) {
-        if (user == null || !"admin".equalsIgnoreCase(user)) {
-            return ResponseEntity.status(403).build();
-        }
-        return ResponseEntity.ok(service.updateNeed(name, updated));
+    /** Create a new Need (expects id assigned client-side or by future generator). */
+    @ResponseStatus(HttpStatus.CREATED)
+    @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Need create(@RequestBody Need body) throws IOException 
+    {
+        return service.create(body);
     }
 
-    /**
-     * Deletes a need from the cupboard by its unique name.
-     * 
-     * @param name the unique identifier of the need to delete
-     * @return ResponseEntity with HTTP 200 if deletion was successful,
-     *         or HTTP 404 if no need with the given name exists
-     */
-
-    @DeleteMapping("/{name}")
-    public ResponseEntity<Void> delete(@RequestHeader(value = "X-User", required = false) String user,
-                                       @PathVariable String name) {
-        if (user == null || !"admin".equalsIgnoreCase(user)) {
-            return ResponseEntity.status(403).build();
-        }
-        return service.deleteNeed(name) ? ResponseEntity.ok().build() : ResponseEntity.notFound().build();
+    /** Update or upsert a Need by id. */
+    @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
+    public Need update(@PathVariable("id") String id, @RequestBody Need body) throws IOException 
+    {
+        return service.update(id, body);
     }
 }
