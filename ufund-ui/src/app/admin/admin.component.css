@@ -1,0 +1,8 @@
+.panel { display: grid; gap: 1rem; margin-top: .5rem; }
+.grid { display: grid; gap: .5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
+.cats { display: flex; flex-wrap: wrap; gap: .5rem; border: 1px solid #ddd; padding: .5rem; }
+.chip { display: inline-flex; align-items: center; gap: .25rem; padding: .125rem .5rem; border-radius: 999px; border: 1px solid #ccc; }
+.actions { display: flex; gap: .5rem; align-items: center; }
+.ok { color: #2e7d32; }
+.err { color: #b00020; }

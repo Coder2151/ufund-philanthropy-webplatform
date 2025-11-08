@@ -1,12 +1,33 @@
-<h2>Admin</h2>
-<div *ngIf="auth.isManager(); else nope">
-  <label>Name <input [(ngModel)]="model.name"></label><br>
-  <label>Cost <input type="number" [(ngModel)]="model.cost"></label><br>
-  <label>Quantity <input type="number" [(ngModel)]="model.quantity"></label><br>
-  <label>Type <input [(ngModel)]="model.type"></label><br>
-  <button (click)="add()">Add Need</button>
-  <p>{{message}}</p>
-</div>
-<ng-template #nope>
-  <p>Manager only.</p>
-</ng-template>
+<h2>Admin — Create or Edit Need</h2>
+
+<form [formGroup]="form" (ngSubmit)="submit()" class="panel">
+  <div class="grid">
+    <label>ID <input formControlName="id" /></label>
+    <label>Name <input formControlName="name" /></label>
+    <label>Type <input formControlName="type" /></label>
+    <label>Price <input type="number" formControlName="price" /></label>
+    <label>Quantity <input type="number" formControlName="quantity" /></label>
+    <label>Priority
+      <select formControlName="priority">
+        <option *ngFor="let p of priorities" [value]="p">{{ p | titlecase }}</option>
+      </select>
+    </label>
+    <label>Needed-By
+      <input type="date" formControlName="neededBy" />
+    </label>
+  </div>
+
+  <fieldset class="cats">
+    <legend>Categories</legend>
+    <label class="chip" *ngFor="let c of allCategories">
+      <input type="checkbox" [checked]="isSelected(c)" (change)="toggleCategory(c)" />
+      {{ c }}
+    </label>
+  </fieldset>
+
+  <div class="actions">
+    <button type="submit" [disabled]="saving">Save</button>
+    <span class="ok" *ngIf="message">{{ message }}</span>
+    <span class="err" *ngIf="error">{{ error }}</span>
+  </div>
+</form>
