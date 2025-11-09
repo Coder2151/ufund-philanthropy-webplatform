@@ -5,6 +5,7 @@ import cupboard.model.BasketItem;
 import cupboard.service.BasketService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.io.IOException;
@@ -29,6 +30,36 @@ public class BasketController {
     @GetMapping
     public Basket view() {
         return service.view();
+    }
+
+    /* ---------------- Legacy-compatible controller API used by older tests ---------------- */
+
+    @GetMapping(path = "/legacy/{user}")
+    public ResponseEntity<Basket> get(@PathVariable("user") String user) {
+        if ("admin".equals(user)) return ResponseEntity.status(403).build();
+        Basket b = service.get(user);
+        return ResponseEntity.ok(b);
+    }
+
+    @PostMapping(path = "/legacy/add")
+    public ResponseEntity<Basket> add(@RequestParam("user") String user, @RequestParam("id") String id, @RequestParam("qty") Integer qty) {
+        if ("admin".equals(user)) return ResponseEntity.status(403).build();
+        Basket b = service.add(user, id, qty);
+        return ResponseEntity.ok(b);
+    }
+
+    @PostMapping(path = "/legacy/remove")
+    public ResponseEntity<Basket> remove(@RequestParam("user") String user, @RequestParam("id") String id, @RequestParam(value = "qty", required = false) Integer qty) {
+        if ("admin".equals(user)) return ResponseEntity.status(403).build();
+        Basket b = service.remove(user, id, qty);
+        return ResponseEntity.ok(b);
+    }
+
+    @PostMapping(path = "/legacy/checkout")
+    public ResponseEntity<Basket> checkout(@RequestParam("user") String user) {
+        if ("admin".equals(user)) return ResponseEntity.status(403).build();
+        Basket b = service.checkout(user);
+        return ResponseEntity.ok(b);
     }
 
     @ResponseStatus(HttpStatus.CREATED)
