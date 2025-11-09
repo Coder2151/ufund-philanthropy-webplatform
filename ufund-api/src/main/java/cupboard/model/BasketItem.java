@@ -1,41 +1,21 @@
 package cupboard.model;
 
 /**
- * A single line item in a helper's funding basket.
+ * Discriminated union representing either a Need or a Bundle in the basket.
  *
- * <p>Each item references a need by name and the quantity the helper
- * intends to fund during checkout.</p>
- *
- * @author CJ Refsnider
+ * @author Aarush Shetty
  * @version 1.0
  */
 public class BasketItem {
-    private String name;
-    private int quantity;
+    private String kind; // "need" or "bundle"
+    private String id;   // needId or bundleId
 
-    /** No-args constructor for JSON frameworks. */
     public BasketItem() {}
+    public BasketItem(String kind, String id) { this.kind = kind; this.id = id; }
 
-    /**
-     * Creates a new basket item.
-     *
-     * @param name need name
-     * @param quantity number of units for this need
-     */
-    public BasketItem(String name, int quantity) {
-        this.name = name;
-        this.quantity = quantity;
-    }
+    public String getKind() { return kind; }
+    public void setKind(String kind) { this.kind = kind; }
 
-    /** @return need name */
-    public String getName() { return name; }
-
-    /** @param name need name */
-    public void setName(String name) { this.name = name; }
-
-    /** @return quantity selected for this need */
-    public int getQuantity() { return quantity; }
-
-    /** @param quantity number of units */
-    public void setQuantity(int quantity) { this.quantity = quantity; }
+    public String getId() { return id; }
+    public void setId(String id) { this.id = id; }
 }
