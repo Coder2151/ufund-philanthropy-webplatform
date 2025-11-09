@@ -11,21 +11,29 @@ import { BasketComponent } from './basket/basket.component';
 import { ManagerGuard } from './guards/manager.guard';
 import { HelperGuard } from './guards/helper.guard';
 
+/**
+ * App routing
+ * - Keep wildcard LAST
+ * - Standalone components can be referenced directly with `component`
+ *   or lazy with `loadComponent` (avoid duplicating the same route both ways).
+ */
 const routes: Routes = [
   { path: '', redirectTo: '/login', pathMatch: 'full' },
+
   { path: 'login', component: LoginComponent },
   { path: 'dashboard', component: DashboardComponent },
+
   { path: 'needs', component: NeedsComponent },
-  { path: 'detail/:name', component: NeedDetailComponent },
+  { path: 'detail/:id', component: NeedDetailComponent },
+
   { path: 'basket', component: BasketComponent, canActivate: [HelperGuard] },
   { path: 'admin', component: AdminComponent, canActivate: [ManagerGuard] },
-  { path: '**', redirectTo: '/login' },
-  // add helper-facing bundles route:
+
+  // Helper-facing bundles page (lazy-load standalone component)
   { path: 'bundles', loadComponent: () => import('./bundles/bundles.component').then(m => m.BundlesComponent) },
-  // add a simple basket route:
- { path: 'basket', loadComponent: () => import('./basket/basket.component').then(m => m.BasketComponent) },
 
-
+  // wildcard last
+  { path: '**', redirectTo: '/login' }
 ];
 
 @NgModule({
