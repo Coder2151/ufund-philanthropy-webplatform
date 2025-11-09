@@ -1,6 +1,7 @@
 /**
  * PriorityBadgeComponent — small visual indicator for priority.
  * @version 1.0
+ * @author CJ Refsnider
  */
 import { Component, Input } from '@angular/core';
 import { CommonModule } from '@angular/common';
