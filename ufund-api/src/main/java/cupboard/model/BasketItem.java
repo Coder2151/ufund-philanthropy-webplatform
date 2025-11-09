@@ -10,12 +10,31 @@ public class BasketItem {
     private String kind; // "need" or "bundle"
     private String id;   // needId or bundleId
 
+    // Legacy fields for older code/tests
+    private String name;
+    private int quantity;
+
     public BasketItem() {}
     public BasketItem(String kind, String id) { this.kind = kind; this.id = id; }
+
+    // Legacy constructor used by tests: BasketItem(String name, int quantity)
+    public BasketItem(String name, int quantity) {
+        this.kind = "need";
+        this.id = name;
+        this.name = name;
+        this.quantity = quantity;
+    }
 
     public String getKind() { return kind; }
     public void setKind(String kind) { this.kind = kind; }
 
-    public String getId() { return id; }
+    public String getId() { return (id != null) ? id : name; }
     public void setId(String id) { this.id = id; }
+
+    // Legacy getters used by tests
+    public String getName() { return (name != null) ? name : id; }
+    public int getQuantity() { return quantity; }
+
+    public void setName(String name) { this.name = name; this.id = name; }
+    public void setQuantity(int quantity) { this.quantity = quantity; }
 }

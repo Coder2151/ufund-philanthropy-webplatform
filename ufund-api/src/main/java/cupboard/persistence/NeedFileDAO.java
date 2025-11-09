@@ -11,6 +11,7 @@ import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.beans.factory.annotation.Value;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import com.fasterxml.jackson.core.type.TypeReference;
@@ -30,10 +31,21 @@ import cupboard.model.Priority;
 @Component
 public class NeedFileDAO {
 
-    private final ObjectMapper mapper = new ObjectMapper();
+    private final ObjectMapper mapper;
     private final File file;
 
+    @Autowired
     public NeedFileDAO(@Value("${data.needs.file:./data/needs.json}") String path) {
+        this.mapper = new ObjectMapper();
+        this.file = new File(path);
+    }
+
+    /**
+     * Legacy/test-friendly constructor used by older tests which construct the DAO
+     * with an explicit ObjectMapper.
+     */
+    public NeedFileDAO(ObjectMapper mapper, String path) {
+        this.mapper = mapper == null ? new ObjectMapper() : mapper;
         this.file = new File(path);
     }
 

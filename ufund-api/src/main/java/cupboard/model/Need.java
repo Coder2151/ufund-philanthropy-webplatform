@@ -26,7 +26,7 @@ public class Need
     private String id;
     private String name;
     private String type;      // e.g., "Clothing", "Food", etc.
-    private int price;        // cents or dollars; keep consistent with your UI
+    private double price;        // using double to represent cost in dollars
     private int quantity;
 
     // --- New fields for Sprint 3 ---
@@ -81,15 +81,28 @@ public class Need
     }
 
     /** @return price (units consistent with UI) */
-    public int getPrice() 
+    public double getPrice() 
     { 
         return price;
     }
 
     /** @param price non-negative price */
-    public void setPrice(int price) 
+    public void setPrice(double price) 
     { 
-        this.price = Math.max(0, price); 
+        this.price = Math.max(0.0, price); 
+    }
+
+    // Legacy accessors for older code/tests that used 'cost' as double
+    public double getCost() { return getPrice(); }
+    public void setCost(double cost) { setPrice(cost); }
+
+    // Legacy constructor compatibility: Need(String name, double cost, int quantity, String type)
+    public Need(String name, double cost, int quantity, String type) {
+        this();
+        this.name = name;
+        this.price = Math.max(0.0, cost);
+        this.quantity = Math.max(0, quantity);
+        this.type = type;
     }
 
     /** @return available quantity */
