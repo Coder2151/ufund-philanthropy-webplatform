@@ -1,8 +1,8 @@
 <h2>Needs</h2>
 
 <section class="toolbar">
-  <input type="search" placeholder="Search…" [(ngModel)]="search()" (keyup.enter)="onEnter()" />
-  <select [(ngModel)]="sortMode()" (change)="onSortChange()">
+  <input type="search" placeholder="Search…" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="onEnter()" />
+  <select [ngModel]="sortMode()" (ngModelChange)="sortMode.set($event)" (change)="onSortChange()">
     <option value="priorityDesc">Sort: Priority (High→Low)</option>
     <option value="neededByAsc">Sort: Needed-By (Soonest)</option>
   </select>

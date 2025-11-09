@@ -9,9 +9,6 @@ import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.CommandLineRunner;
 import org.springframework.stereotype.Component;
 
-import com.fasterxml.jackson.core.type.TypeReference;
-import com.fasterxml.jackson.databind.ObjectMapper;
-
 import java.io.File;
 import java.nio.file.Files;
 import java.util.ArrayList;
@@ -32,7 +29,6 @@ public class DataMigrationRunner implements CommandLineRunner {
     private static final Logger log = LoggerFactory.getLogger(DataMigrationRunner.class);
 
     private final NeedFileDAO needDao;
-    private final ObjectMapper mapper = new ObjectMapper();
 
     @Value("${data.needs.file:./data/needs.json}")
     private String needsPath;

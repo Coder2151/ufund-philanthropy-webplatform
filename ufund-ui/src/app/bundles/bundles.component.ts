@@ -29,15 +29,15 @@ export class BundlesComponent implements OnInit {
   fetch(): void {
     this.loading.set(true);
     this.api.list().subscribe({
-      next: data => { this.bundles.set(data ?? []); this.loading.set(false); },
-      error: e => { this.error.set(e?.message ?? 'Failed to load bundles'); this.loading.set(false); }
+      next: (data: Bundle[]) => { this.bundles.set(data ?? []); this.loading.set(false); },
+      error: (e: Error) => { this.error.set(e?.message ?? 'Failed to load bundles'); this.loading.set(false); }
     });
   }
 
   add(b: Bundle): void {
     this.basket.add({ kind: 'bundle', id: b.id }).subscribe({
       next: () => { this.toast.set(`Added "${b.name}" to basket`); setTimeout(() => this.toast.set(''), 1200); },
-      error: e => { this.toast.set(e?.message ?? 'Failed to add'); setTimeout(() => this.toast.set(''), 1500); }
+      error: (e: Error) => { this.toast.set(e?.message ?? 'Failed to add'); setTimeout(() => this.toast.set(''), 1500); }
     });
   }
 }

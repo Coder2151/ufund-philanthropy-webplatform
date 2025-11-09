@@ -9,7 +9,7 @@
  */
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map } from 'rxjs';
+import { Observable, map, of } from 'rxjs';
 
 export type Priority = 'CRITICAL' | 'HIGH' | 'MEDIUM';
 
@@ -56,6 +56,11 @@ export class NeedService {
   create(body: Need): Observable<Need> 
   {
     return this.http.post<Need>(this.baseUrl, body);
+  }
+
+  search(query: string): Observable<Need[]> {
+    if (!query?.trim()) return of([]);
+    return this.list({ search: query.trim() });
   }
 
   update(id: string, body: Need): Observable<Need> 
