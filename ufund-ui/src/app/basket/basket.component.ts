@@ -1,37 +1,45 @@
-import { Component, OnInit } from '@angular/core';
-import { BasketService, Basket } from '../services/basket.service';
-import { NeedService } from '../services/need.service';
-import { AuthService } from '../services/auth.service';
+/**
+ * BasketComponent — shows items and allows checkout/clear.
+ * @version 1.0
+ * @author CJ Refsnider
+ */
+import { Component, OnInit, signal } from '@angular/core';
+import { CommonModule } from '@angular/common';
+import { BasketService, BasketItem } from '../services/basket.service';
 
 @Component({
   selector: 'app-basket',
-  templateUrl: './basket.component.html'
+  standalone: true,
+  imports: [CommonModule],
+  templateUrl: './basket.component.html',
+  styleUrls: ['./basket.component.css']
 })
 export class BasketComponent implements OnInit {
-  basket?: Basket;
-  names: string[] = [];
-  msg = '';
+  items = signal<BasketItem[]>([]);
+  total = signal<number>(0);
+  message = signal<string>('');
 
-  constructor(
-    private basketSvc: BasketService,
-    private needs: NeedService,
-    public auth: AuthService
-  ) {}
+  constructor(private api: BasketService) {}
 
-  ngOnInit(): void {
-    this.refresh();
-    this.needs.list().subscribe(ns => this.names = ns.map(n => n.name));
+  ngOnInit(): void { this.refresh(); }
+
+  refresh(): void {
+    this.api.view().subscribe(res => this.items.set(res.items ?? []));
+    this.total.set(0);
   }
 
-  refresh() { this.basketSvc.get().subscribe(b => this.basket = b); }
-  add(name: string) {
-    if (!name) return;
-    this.basketSvc.add(name, 1).subscribe(_ => this.refresh());
+  remove(index: number): void {
+    this.api.remove(index).subscribe(() => this.refresh());
   }
-  remove(name: string, qty?: number) {
-    this.basketSvc.remove(name, qty).subscribe(_ => this.refresh());
+
+  checkout(): void {
+    this.api.checkout().subscribe(res => {
+      this.total.set(res.total ?? 0);
+      this.message.set(`Checkout total: ${this.total()}`);
+    });
   }
-  checkout() {
-    this.basketSvc.checkout().subscribe(_ => { this.msg = 'Checked out!'; this.refresh(); });
+
+  clear(): void {
+    this.api.clear().subscribe(() => { this.refresh(); this.message.set('Basket cleared'); });
   }
 }

@@ -19,7 +19,13 @@ const routes: Routes = [
   { path: 'detail/:name', component: NeedDetailComponent },
   { path: 'basket', component: BasketComponent, canActivate: [HelperGuard] },
   { path: 'admin', component: AdminComponent, canActivate: [ManagerGuard] },
-  { path: '**', redirectTo: '/login' }
+  { path: '**', redirectTo: '/login' },
+  // add helper-facing bundles route:
+  { path: 'bundles', loadComponent: () => import('./bundles/bundles.component').then(m => m.BundlesComponent) },
+  // add a simple basket route:
+ { path: 'basket', loadComponent: () => import('./basket/basket.component').then(m => m.BasketComponent) },
+
+
 ];
 
 @NgModule({

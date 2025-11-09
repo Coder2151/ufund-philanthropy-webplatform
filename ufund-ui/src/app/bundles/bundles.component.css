@@ -1,0 +1,7 @@
+.cards { list-style: none; display: grid; grid-template-columns: repeat(auto-fill,minmax(260px,1fr)); gap: .75rem; padding: 0; margin: 0; }
+.card { border: 1px solid #e3e3e3; border-radius: .5rem; padding: .75rem; display: flex; flex-direction: column; gap: .5rem; }
+.head { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.desc { margin: .25rem 0; }
+.contents { font-size: .9rem; color: #444; }
+.actions { display: flex; justify-content: flex-end; }
+.toast { position: fixed; bottom: 1rem; right: 1rem; background: #333; color: #fff; padding: .4rem .6rem; border-radius: .3rem; }
