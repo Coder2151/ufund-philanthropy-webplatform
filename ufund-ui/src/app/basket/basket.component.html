@@ -1,23 +1,21 @@
 <h2>Basket</h2>
-<div *ngIf="auth.isHelper(); else nope">
-  <label>Add need:
-    <select #nsel>
-      <option *ngFor="let n of names" [value]="n">{{n}}</option>
-    </select>
-  </label>
-  <button (click)="add(nsel.value)">Add</button>
+<p *ngIf="!items().length">Your basket is empty.</p>
 
-  <ul>
-    <li *ngFor="let it of basket?.items">
-      {{it.name}} — qty: {{it.quantity}}
-      <button (click)="remove(it.name, 1)">-1</button>
-      <button (click)="remove(it.name)">Remove all</button>
-    </li>
-  </ul>
+<table class="tbl" *ngIf="items().length">
+  <thead><tr><th>#</th><th>Kind</th><th>ID</th><th></th></tr></thead>
+  <tbody>
+    <tr *ngFor="let it of items(); let i = index">
+      <td>{{ i + 1 }}</td>
+      <td>{{ it.kind }}</td>
+      <td>{{ it.id }}</td>
+      <td><button type="button" (click)="remove(i)">Remove</button></td>
+    </tr>
+  </tbody>
+</table>
 
-  <button (click)="checkout()">Checkout</button>
-  <p>{{msg}}</p>
+<div class="actions">
+  <button type="button" (click)="checkout()">Checkout</button>
+  <button type="button" (click)="clear()">Clear</button>
 </div>
-<ng-template #nope>
-  <p>Helper only.</p>
-</ng-template>
+
+<p *ngIf="message()">{{ message() }}</p>

@@ -7,27 +7,24 @@ import { AppRoutingModule } from './app-routing.module';
 import { AppComponent } from './app.component';
 
 import { DashboardComponent } from './dashboard/dashboard.component';
-import { NeedsComponent } from './needs/needs.component';
 import { NeedDetailComponent } from './need-detail/need-detail.component';
 import { MessagesComponent } from './messages/messages.component';
 import { NeedSearchComponent } from './need-search/need-search.component';
-
-// New components
 import { LoginComponent } from './login/login.component';
-import { AdminComponent } from './admin/admin.component';
-import { BasketComponent } from './basket/basket.component';
 
+/**
+ * NOTE:
+ * - Do NOT declare standalone components here (e.g., AdminComponent, NeedsComponent, BasketComponent)
+ *   They are used directly in routes.
+ */
 @NgModule({
   declarations: [
     AppComponent,
     DashboardComponent,
-    NeedsComponent,
     NeedDetailComponent,
     MessagesComponent,
     NeedSearchComponent,
-    LoginComponent,
-    AdminComponent,
-    BasketComponent
+    LoginComponent
   ],
   imports: [
     BrowserModule,
