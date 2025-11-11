@@ -9,7 +9,7 @@
  */
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, map, of } from 'rxjs';
+import { Observable, map, of, catchError, throwError, switchMap } from 'rxjs';
 
 export type Priority = 'CRITICAL' | 'HIGH' | 'MEDIUM';
 
@@ -23,6 +23,7 @@ export interface Need
   categories: string[];
   priority: Priority;
   neededBy?: string | null;
+  description?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
@@ -43,12 +44,18 @@ export class NeedService {
   /** Temporary: fetch by id via filter until GET /api/needs/{id} exists. */
   get(id: string): Observable<Need> 
   {
-    return this.http.get<Need[]>(this.baseUrl, { params: new HttpParams().set('search', id) }).pipe(
-      map(list => 
-        {
-        const hit = (list ?? []).find(n => n.id === id);
-        if (!hit) throw new Error('Need not found');
-        return hit;
+    if (!id) return throwError(() => new Error('Invalid id'));
+    // First try the direct resource URL
+    return this.http.get<Need>(`${this.baseUrl}/${encodeURIComponent(id)}`).pipe(
+      catchError(() => {
+        // Fallback: query list/search and find by id or name (legacy data)
+        return this.http.get<Need[]>(this.baseUrl, { params: new HttpParams().set('search', id) }).pipe(
+          map(list => {
+            const hit = (list ?? []).find(n => n.id === id || n.name === id);
+            if (!hit) throw new Error('Need not found');
+            return hit;
+          })
+        );
       })
     );
   }
@@ -67,4 +74,9 @@ export class NeedService {
   {
     return this.http.put<Need>(`${this.baseUrl}/${encodeURIComponent(id)}`, body);
   }
+
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${encodeURIComponent(id)}`);
+  }
 }
+
