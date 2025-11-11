@@ -6,13 +6,16 @@
 import { Component, OnInit, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { RouterModule } from '@angular/router';
 import { Need, NeedService } from '../services/need.service';
+import { AuthService } from '../services/auth.service';
+import { BasketService } from '../services/basket.service';
 import { PriorityBadgeComponent } from '../shared/priority-badge/priority-badge.component';
 
 @Component({
   selector: 'app-needs',
   standalone: true,
-  imports: [CommonModule, FormsModule, PriorityBadgeComponent],
+  imports: [CommonModule, FormsModule, RouterModule, PriorityBadgeComponent],
   templateUrl: './needs.component.html',
   styleUrls: ['./needs.component.css']
 })
@@ -31,7 +34,7 @@ export class NeedsComponent implements OnInit {
   error = signal<string | null>(null);
   empty = computed(() => !this.loading() && this.needs().length === 0);
 
-  constructor(private api: NeedService) {}
+  constructor(private api: NeedService, public auth: AuthService, private basketSvc: BasketService) {}
 
   ngOnInit(): void {
     this.fetch();
@@ -54,6 +57,16 @@ export class NeedsComponent implements OnInit {
     this.fetch();
   }
 
+  addToBasket(need: Need): void {
+    this.basketSvc.add({ kind: 'need', id: need.id }).subscribe({
+      next: () => window.alert(`Added \"${need.name}\" to basket`),
+      error: (err) => {
+        console.error('Add to basket failed', err);
+        window.alert('Failed to add to basket');
+      }
+    });
+  }
+
   private fetch(): void {
     this.loading.set(true);
     this.error.set(null);
@@ -63,7 +76,13 @@ export class NeedsComponent implements OnInit {
       sort: this.sortMode()
     }).subscribe({
       next: data => { this.needs.set(data ?? []); this.loading.set(false); },
-      error: e => { this.error.set(e?.message ?? 'Failed to load needs.'); this.loading.set(false); }
+      error: (err: any) => { 
+        const message = err?.error?.message || err?.message || 'Failed to load needs. Please try again.';
+        this.error.set(message); 
+        this.loading.set(false); 
+      }
     });
   }
 }
+
+

@@ -1,13 +1,13 @@
 /**
- * BasketService — client for basket endpoints.
- * @version 1.0
+ * BasketService  client for basket endpoints.
+ * @version 1.1
  * @author CJ Refsnider
  */
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { Observable } from 'rxjs';
 
-export type BasketItem = { kind: 'need' | 'bundle'; id: string };
+export type BasketItem = { kind: 'need' | 'bundle'; id: string; name?: string; price?: number; quantity?: number };
 
 @Injectable({ providedIn: 'root' })
 export class BasketService {

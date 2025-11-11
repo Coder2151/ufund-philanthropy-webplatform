@@ -65,6 +65,17 @@ public class NeedController {
         return service.update(id, body);
     }
 
+    /** Delete a need by id (modern API) */
+    @DeleteMapping(path = "/{id}")
+    public ResponseEntity<Void> delete(@PathVariable("id") String id) {
+        try {
+            boolean removed = service.deleteNeed(id);
+            return removed ? ResponseEntity.ok().build() : ResponseEntity.status(404).build();
+        } catch (RuntimeException ex) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
     /**
      * Get a single Need by id (modern API).
      */

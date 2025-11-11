@@ -6,7 +6,7 @@
     <option value="priorityDesc">Sort: Priority (High→Low)</option>
     <option value="neededByAsc">Sort: Needed-By (Soonest)</option>
   </select>
-  <button type="button" (click)="clearFilters()">Clear</button>
+  <button type="button" (click)="clearFilters()">Clear Filters</button>
 </section>
 
 <section class="filters">
@@ -17,26 +17,36 @@
   </label>
 </section>
 
-<section *ngIf="loading()">Loading…</section>
-<section *ngIf="error()">{{ error() }}</section>
-<section *ngIf="empty()">No needs match your filters.</section>
+<section *ngIf="loading()">
+  <div class="loading">⏳ Loading needs...</div>
+</section>
 
-<ul class="cards">
+<section *ngIf="error()" class="error">
+  <div class="error">❌ {{ error() }}</div>
+</section>
+
+<section *ngIf="empty()" class="empty">
+  <div class="empty">📭 No needs match your filters.</div>
+</section>
+
+<ul class="cards" *ngIf="needs().length > 0">
   <li *ngFor="let n of needs()" class="card">
     <div class="head">
       <h3>{{ n.name }}</h3>
       <app-priority-badge [priority]="n.priority"></app-priority-badge>
     </div>
     <div class="meta">
-      <span *ngIf="n.neededBy" class="date">Needed by: {{ n.neededBy }}</span>
-      <span class="price">Price: {{ n.price | currency:'USD':'symbol':'1.0-0' }}</span>
-      <span class="qty">Qty: {{ n.quantity }}</span>
+      <span *ngIf="n.neededBy" class="date">📅 Needed by: {{ n.neededBy }}</span>
+      <span class="price">💰 {{ n.price | currency:'USD':'symbol':'1.0-0' }}</span>
+      <span class="qty">📦 Qty: {{ n.quantity }}</span>
     </div>
-    <div class="cats">
+    <div class="cats" *ngIf="n.categories && n.categories.length > 0">
       <span *ngFor="let c of n.categories" class="cat">{{ c }}</span>
     </div>
     <div class="actions">
-      <button type="button">Add to Basket</button>
+      <a *ngIf="auth.isManager()" [routerLink]="['/detail', n.id]" class="btn-link">✏️ Edit</a>
+      <button *ngIf="auth.isHelper()" type="button" (click)="addToBasket(n)">➕ Add to Basket</button>
     </div>
   </li>
 </ul>
+

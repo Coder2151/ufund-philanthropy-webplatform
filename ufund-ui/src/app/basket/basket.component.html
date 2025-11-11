@@ -2,12 +2,15 @@
 <p *ngIf="!items().length">Your basket is empty.</p>
 
 <table class="tbl" *ngIf="items().length">
-  <thead><tr><th>#</th><th>Kind</th><th>ID</th><th></th></tr></thead>
+  <thead><tr><th>#</th><th>Name</th><th>Kind</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
   <tbody>
     <tr *ngFor="let it of items(); let i = index">
       <td>{{ i + 1 }}</td>
+      <td>{{ it.name || it.id }}</td>
       <td>{{ it.kind }}</td>
-      <td>{{ it.id }}</td>
+      <td>{{ it.price ? (it.price | currency:'USD':'symbol':'1.0-0') : '-' }}</td>
+      <td>{{ it.quantity || 1 }}</td>
+      <td>{{ (it.price || 0) * (it.quantity || 1) | currency:'USD':'symbol':'1.0-0' }}</td>
       <td><button type="button" (click)="remove(i)">Remove</button></td>
     </tr>
   </tbody>

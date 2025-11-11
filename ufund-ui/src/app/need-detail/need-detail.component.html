@@ -6,12 +6,25 @@
 
   <!-- Manager view -->
   <div *ngIf="auth.isManager()">
-    <h3>Edit</h3>
-    <label>Name: <input [(ngModel)]="edit.name" placeholder="name" /></label><br/>
-    <label>Price: <input type="number" [(ngModel)]="edit.price" /></label><br/>
-    <label>Quantity: <input type="number" [(ngModel)]="edit.quantity" /></label><br/>
-    <label>Type: <input [(ngModel)]="edit.type" /></label><br/>
-    <button (click)="save()">Save</button>
+    <h3>Edit Need</h3>
+    <div class="edit-form">
+      <label>Name: <input [(ngModel)]="edit.name" placeholder="name" /></label><br/>
+      <label>Type: <input [(ngModel)]="edit.type" placeholder="type" /></label><br/>
+      <label>Price: <input type="number" [(ngModel)]="edit.price" step="0.01" min="0" /></label><br/>
+      <label>Quantity: <input type="number" [(ngModel)]="edit.quantity" min="0" /></label><br/>
+      <label>Categories (comma-separated): <input [(ngModel)]="categoriesStr" placeholder="e.g., Clothing, Men's" /></label><br/>
+      <label>Priority: 
+        <select [(ngModel)]="edit.priority">
+          <option value="MEDIUM">Medium</option>
+          <option value="HIGH">High</option>
+          <option value="CRITICAL">Critical</option>
+        </select>
+      </label><br/>
+      <label>Needed By (YYYY-MM-DD): <input type="date" [(ngModel)]="edit.neededBy" /></label><br/>
+      <label>Description: <textarea [(ngModel)]="edit.description" placeholder="description" rows="3"></textarea></label><br/>
+  <button (click)="save()">Save</button>
+  <button (click)="delete()" class="danger" style="margin-left:0.5rem">Remove</button>
+    </div>
   </div>
 
   <!-- Helper view -->
@@ -21,4 +34,8 @@
   </div>
 
   <button (click)="goBack()" style="margin-top: 1rem">Back</button>
+</div>
+<div *ngIf="errorMessage" class="error">
+  <p> {{ errorMessage }}</p>
+  <button (click)="goBack()">Back</button>
 </div>
