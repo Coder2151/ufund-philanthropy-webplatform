@@ -58,6 +58,45 @@ public class BasketService {
     }
 
     public Basket view() { return basket; }
+    public Basket viewEnriched() {
+        Basket enriched = new Basket();
+        enriched.setItems(new ArrayList<>());
+        
+        try {
+            Map<String, Need> needMap = new HashMap<>();
+            if (needDao != null) {
+                needDao.findAll().forEach(n -> needMap.put(n.getId(), n));
+            }
+            
+            Map<String, Bundle> bundleMap = new HashMap<>();
+            if (bundleDao != null) {
+                bundleDao.findAll().forEach(b -> bundleMap.put(b.getId(), b));
+            }
+            
+            for (BasketItem item : basket.getItems()) {
+                BasketItem enriched_item = new BasketItem(item.getKind(), item.getId());
+                
+                if ("need".equals(item.getKind())) {
+                    Need n = needMap.get(item.getId());
+                    if (n != null) {
+                        enriched_item.setName(n.getName());
+                        enriched_item.setPrice((int) Math.round(n.getPrice()));
+                    }
+                } else if ("bundle".equals(item.getKind())) {
+                    Bundle b = bundleMap.get(item.getId());
+                    if (b != null) {
+                        enriched_item.setName(b.getName());
+                        enriched_item.setPrice(b.getPrice());
+                    }
+                }
+                enriched.getItems().add(enriched_item);
+            }
+        } catch (IOException ex) {
+            // on error, return non-enriched basket
+        }
+        
+        return enriched;
+    }
 
     public void addItem(BasketItem item) {
         if (!"need".equalsIgnoreCase(item.getKind()) && !"bundle".equalsIgnoreCase(item.getKind())) {
@@ -187,3 +226,5 @@ public class BasketService {
         basket.clear();
     }
 }
+
+

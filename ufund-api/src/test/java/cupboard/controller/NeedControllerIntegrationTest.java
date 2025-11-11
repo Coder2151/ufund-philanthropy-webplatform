@@ -23,7 +23,11 @@ class NeedControllerIntegrationTest {
     void setUp() {
         try {
             Path p = Path.of(TEST_PATH);
-            if (Files.exists(p)) Files.delete(p);
+            if (Files.exists(p)) {
+                Files.delete(p);
+            }
+            // Ensure parent directories exist
+            Files.createDirectories(p.getParent());
         } catch (Exception ignored) {}
     }
 

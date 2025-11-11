@@ -3,6 +3,8 @@ package cupboard.controller;
 import cupboard.model.Basket;
 import cupboard.model.BasketItem;
 import cupboard.service.BasketService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
@@ -22,6 +24,7 @@ import java.util.Map;
 public class BasketController {
 
     private final BasketService service;
+    private static final Logger log = LoggerFactory.getLogger(BasketController.class);
 
     public BasketController(BasketService service) {
         this.service = service;
@@ -29,7 +32,7 @@ public class BasketController {
 
     @GetMapping
     public Basket view() {
-        return service.view();
+        return service.viewEnriched();
     }
 
     /* ---------------- Legacy-compatible controller API used by older tests ---------------- */
@@ -65,7 +68,9 @@ public class BasketController {
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
     public void addItem(@RequestBody BasketItem item) {
+        log.info("Received add-to-basket request: kind={}, id={}", item.getKind(), item.getId());
         service.addItem(item);
+        log.info("Basket now has {} items", service.view().getItems().size());
     }
 
     @DeleteMapping("/{index}")
@@ -81,3 +86,4 @@ public class BasketController {
     @PostMapping("/clear")
     public void clear() { service.clear(); }
 }
+

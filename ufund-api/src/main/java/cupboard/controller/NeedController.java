@@ -65,6 +65,20 @@ public class NeedController {
         return service.update(id, body);
     }
 
+    /**
+     * Get a single Need by id (modern API).
+     */
+    @GetMapping(path = "/{id}")
+    public ResponseEntity<Need> getById(@PathVariable("id") String id) {
+        try {
+            Need n = service.getNeed(id);
+            if (n == null) return ResponseEntity.status(404).build();
+            return ResponseEntity.ok(n);
+        } catch (RuntimeException ex) {
+            return ResponseEntity.status(500).build();
+        }
+    }
+
     /* ---------------- Legacy-compatible controller API used by older tests ---------------- */
 
     @PostMapping(path = "/legacy/create", consumes = MediaType.APPLICATION_JSON_VALUE)

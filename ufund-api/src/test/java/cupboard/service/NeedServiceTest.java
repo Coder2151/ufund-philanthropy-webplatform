@@ -7,6 +7,8 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
+import java.nio.file.Files;
+import java.nio.file.Path;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -15,13 +17,23 @@ import static org.junit.jupiter.api.Assertions.*;
 class NeedServiceTest {
 
     private NeedService service;
+    private String testFilePath;
 
     @BeforeEach
     void setUp() {
+        // Use a unique test file per test to avoid data accumulation
+        testFilePath = "target/test-data/needs-service-" + System.nanoTime() + ".json";
+        
+        // Clean up any existing test file
+        try {
+            Path p = Path.of(testFilePath);
+            if (Files.exists(p)) Files.delete(p);
+        } catch (Exception ignored) {}
+        
         // Use a file-backed DAO pointed at a test-specific file so persistence
         // wiring compiles and the service can operate normally in unit tests.
         ObjectMapper mapper = new ObjectMapper();
-        NeedFileDAO dao = new NeedFileDAO(mapper, "target/test-data/needs-test.json");
+        NeedFileDAO dao = new NeedFileDAO(mapper, testFilePath);
         service = new NeedService(dao);
     }
 

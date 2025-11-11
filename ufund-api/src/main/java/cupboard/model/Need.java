@@ -33,6 +33,7 @@ public class Need
     private List<String> categories; // multiple allowed; never null in memory
     private Priority priority;       // CRITICAL, HIGH, MEDIUM (default MEDIUM)
     private String neededBy;         // ISO-8601 yyyy-MM-dd or null
+    private String description;      // Optional description for the need
 
     /** No-args ctor for JSON frameworks. Initializes defaults. */
     public Need() 
@@ -40,6 +41,7 @@ public class Need
         this.categories = new ArrayList<>();
         this.priority = Priority.MEDIUM;
         this.neededBy = null;
+        this.description = null;
     }
 
     // ---- Getters / Setters ----
@@ -99,6 +101,7 @@ public class Need
     // Legacy constructor compatibility: Need(String name, double cost, int quantity, String type)
     public Need(String name, double cost, int quantity, String type) {
         this();
+        this.id = name;  // Use name as ID for backward compatibility
         this.name = name;
         this.price = Math.max(0.0, cost);
         this.quantity = Math.max(0, quantity);
@@ -173,4 +176,16 @@ public class Need
             this.neededBy = null;
         }
     }
+
+    /**
+     * Optional description for this need.
+     * @return description or null
+     */
+    public String getDescription() { return description; }
+
+    /**
+     * Sets description for this need.
+     * @param description the description text
+     */
+    public void setDescription(String description) { this.description = description; }
 }
