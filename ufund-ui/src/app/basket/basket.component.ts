@@ -3,7 +3,7 @@
  * @version 1.0
  * @author CJ Refsnider
  */
-import { Component, OnInit, signal } from '@angular/core';
+import { Component, OnInit, AfterViewInit, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { BasketService, BasketItem } from '../services/basket.service';
 
@@ -14,7 +14,7 @@ import { BasketService, BasketItem } from '../services/basket.service';
   templateUrl: './basket.component.html',
   styleUrls: ['./basket.component.css']
 })
-export class BasketComponent implements OnInit {
+export class BasketComponent implements OnInit, AfterViewInit {
   items = signal<BasketItem[]>([]);
   total = signal<number>(0);
   message = signal<string>('');
@@ -24,8 +24,14 @@ export class BasketComponent implements OnInit {
   ngOnInit(): void { this.refresh(); }
 
   refresh(): void {
+    // trigger a fresh load; subscribers will be updated via service.state$
     this.api.view().subscribe(res => this.items.set(res.items ?? []));
     this.total.set(0);
+  }
+
+  // Subscribe to basket state so add/remove from other components update this view
+  ngAfterViewInit(): void {
+    this.api.state$.subscribe(s => this.items.set(s.items ?? []));
   }
 
   remove(index: number): void {

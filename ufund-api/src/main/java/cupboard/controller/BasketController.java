@@ -10,7 +10,6 @@ import org.springframework.http.MediaType;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.io.IOException;
 import java.util.Map;
 
 /**
@@ -32,6 +31,7 @@ public class BasketController {
 
     @GetMapping
     public Basket view() {
+        // Return enriched basket so frontend sees all item details (name, price, etc.)
         return service.viewEnriched();
     }
 
@@ -59,31 +59,47 @@ public class BasketController {
     }
 
     @PostMapping(path = "/legacy/checkout")
-    public ResponseEntity<Basket> checkout(@RequestParam("user") String user) {
+    public ResponseEntity<?> checkout(@RequestParam("user") String user) {
         if ("admin".equals(user)) return ResponseEntity.status(403).build();
-        Basket b = service.checkout(user);
-        return ResponseEntity.ok(b);
+        try {
+            Basket b = service.checkout(user);
+            return ResponseEntity.ok(b);
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
+        }
     }
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public void addItem(@RequestBody BasketItem item) {
+    public ResponseEntity<?> addItem(@RequestBody BasketItem item) {
         log.info("Received add-to-basket request: kind={}, id={}", item.getKind(), item.getId());
         service.addItem(item);
-        log.info("Basket now has {} items", service.view().getItems().size());
+        // return enriched basket so UI sees full item details (name, price, etc.)
+        return ResponseEntity.status(HttpStatus.CREATED).body(service.viewEnriched());
     }
 
     @DeleteMapping("/{index}")
-    public void removeItem(@PathVariable int index) {
+    public ResponseEntity<?> removeItem(@PathVariable int index) {
         service.removeItem(index);
+        // return enriched basket so UI sees full item details
+        return ResponseEntity.ok(service.viewEnriched());
     }
 
     @PostMapping("/checkout")
-    public Map<String,Object> checkout() throws IOException {
-        return service.checkoutSummary();
+    public ResponseEntity<?> checkout() {
+        try {
+            service.checkout("demo");
+            return ResponseEntity.ok(Map.of("success", true));
+        } catch (IllegalStateException ex) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
+        }
     }
 
     @PostMapping("/clear")
-    public void clear() { service.clear(); }
+    public ResponseEntity<?> clear() {
+        service.clear();
+        // return enriched basket (will be empty after clear)
+        return ResponseEntity.ok(service.viewEnriched());
+    }
 }
 

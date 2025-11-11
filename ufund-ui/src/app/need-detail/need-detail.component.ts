@@ -59,7 +59,9 @@ export class NeedDetailComponent implements OnInit {
       .split(',')
       .map(c => c.trim())
       .filter(c => c.length > 0);
-    this.needSvc.update(this.need.id, this.edit).subscribe({
+  // Remove legacy cost property if present to prevent backend overwrite
+  delete (this.edit as any).cost;
+  this.needSvc.update(this.need.id, this.edit).subscribe({
       next: (n) => {
         // update local state and cloned edit
         this.need = n;
