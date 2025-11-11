@@ -51,6 +51,9 @@ export class NeedDetailComponent implements OnInit {
 
   save(): void {
     if (!this.need) return;
+    // Ensure price is a number (fix for reset issue)
+    this.edit.price = parseFloat(String(this.edit.price)) || 0;
+    this.edit.quantity = parseInt(String(this.edit.quantity)) || 0;
     // Parse categories from comma-separated string
     this.edit.categories = this.categoriesStr
       .split(',')
@@ -61,6 +64,7 @@ export class NeedDetailComponent implements OnInit {
         // update local state and cloned edit
         this.need = n;
         this.edit = { ...n, categories: [...(n.categories ?? [])] };
+        this.categoriesStr = (n.categories ?? []).join(', ');
         this.errorMessage = undefined;
       },
       error: (err) => {
