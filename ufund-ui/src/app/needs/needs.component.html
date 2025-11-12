@@ -1,66 +1,95 @@
-<h2>Needs</h2>
+<h2>Browse Items</h2>
 
-<section *ngIf="message()" class="notification" [class.success]="message().startsWith('✓')" [class.error]="message().startsWith('❌')">
-  {{ message() }}
-</section>
+<nav class="needs-tabs">
+  <button 
+    type="button"
+    class="tab"
+    [class.active]="activeTab() === 'needs'"
+    (click)="activeTab.set('needs')">
+    📋 Needs
+  </button>
+  <button 
+    type="button"
+    class="tab"
+    [class.active]="activeTab() === 'bundles'"
+    (click)="activeTab.set('bundles')">
+    📦 Bundles
+  </button>
+</nav>
 
-<section class="toolbar">
-  <input type="search" placeholder="Search…" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="onEnter()" />
-  <select [ngModel]="sortMode()" (ngModelChange)="sortMode.set($event)" (change)="onSortChange()">
-    <option value="priorityDesc">Sort: Priority (High→Low)</option>
-    <option value="neededByAsc">Sort: Needed-By (Soonest)</option>
-  </select>
-  <button type="button" (click)="clearFilters()">Clear Filters</button>
-</section>
+<!-- Needs Tab -->
+<section *ngIf="activeTab() === 'needs'">
+  <h3>Available Needs</h3>
 
-<section class="filters">
-  <span class="label">Categories:</span>
-  <label *ngFor="let c of allCategories" class="chip" [class.on]="isSelected(c)">
-    <input type="checkbox" [checked]="isSelected(c)" (change)="toggleCategory(c)" />
-    {{ c }}
-  </label>
-</section>
+  <section *ngIf="message()" class="notification" [class.success]="message().startsWith('✓')" [class.error]="message().startsWith('❌')">
+    {{ message() }}
+  </section>
 
-<section *ngIf="loading()">
-  <div class="loading">⏳ Loading needs...</div>
-</section>
+  <section class="toolbar">
+    <input type="search" placeholder="Search…" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="onEnter()" />
+    <select [ngModel]="sortMode()" (ngModelChange)="sortMode.set($event)" (change)="onSortChange()">
+      <option value="priorityDesc">Sort: Priority (High→Low)</option>
+      <option value="neededByAsc">Sort: Needed-By (Soonest)</option>
+    </select>
+    <button type="button" (click)="clearFilters()">Clear Filters</button>
+  </section>
 
-<section *ngIf="error()" class="error">
-  <div class="error">❌ {{ error() }}</div>
-</section>
+  <section class="filters">
+    <span class="label">Categories:</span>
+    <label *ngFor="let c of allCategories" class="chip" [class.on]="isSelected(c)">
+      <input type="checkbox" [checked]="isSelected(c)" (change)="toggleCategory(c)" />
+      {{ c }}
+    </label>
+  </section>
 
-<section *ngIf="empty()" class="empty">
-  <div class="empty">📭 No needs match your filters.</div>
-</section>
+  <section *ngIf="loading()">
+    <div class="loading">⏳ Loading needs...</div>
+  </section>
 
-<ul class="cards" *ngIf="needs().length > 0">
-  <li *ngFor="let n of needs()" class="card">
-    <div class="head">
-      <h3>{{ n.name }}</h3>
-      <app-priority-badge [priority]="n.priority"></app-priority-badge>
-    </div>
-    <div class="meta">
-      <span *ngIf="n.neededBy" class="date">📅 Needed by: {{ n.neededBy }}</span>
-      <span class="price">💰 {{ n.price | currency:'USD':'symbol':'1.2-2' }}</span>
-      <span class="qty">📦 Qty: {{ n.quantity }}</span>
-    </div>
-    <div class="cats" *ngIf="n.categories && n.categories.length > 0">
-      <span *ngFor="let c of n.categories" class="cat">{{ c }}</span>
-    </div>
-    <div class="actions">
-      <a *ngIf="auth.isManager()" [routerLink]="['/detail', n.id]" class="btn-link">✏️ Edit</a>
-      <div *ngIf="auth.isHelper()" class="basket-controls">
-        <input 
-          type="number" 
-          min="0" 
-          [ngModel]="getQuantityForNeed(n.id)" 
-          (ngModelChange)="setQuantityForNeed(n.id, +$event)"
-          placeholder="Qty"
-          class="qty-input"
-        />
-        <button type="button" (click)="addToBasket(n)" class="btn-add">➕ Add to Basket</button>
+  <section *ngIf="error()" class="error">
+    <div class="error">❌ {{ error() }}</div>
+  </section>
+
+  <section *ngIf="empty()" class="empty">
+    <div class="empty">📭 No needs match your filters.</div>
+  </section>
+
+  <ul class="cards" *ngIf="needs().length > 0">
+    <li *ngFor="let n of needs()" class="card">
+      <div class="head">
+        <h3>{{ n.name }}</h3>
+        <app-priority-badge [priority]="n.priority"></app-priority-badge>
       </div>
-    </div>
-  </li>
-</ul>
+      <div class="meta">
+        <span *ngIf="n.neededBy" class="date">📅 Needed by: {{ n.neededBy }}</span>
+        <span class="price">💰 {{ n.price | currency:'USD':'symbol':'1.2-2' }}</span>
+        <span class="qty">📦 Qty: {{ n.quantity }}</span>
+      </div>
+      <div class="cats" *ngIf="n.categories && n.categories.length > 0">
+        <span *ngFor="let c of n.categories" class="cat">{{ c }}</span>
+      </div>
+      <div class="actions">
+        <a *ngIf="auth.isManager()" [routerLink]="['/detail', n.id]" class="btn-link">✏️ Edit</a>
+        <div *ngIf="auth.isHelper()" class="basket-controls">
+          <input 
+            type="number" 
+            min="0" 
+            [ngModel]="getQuantityForNeed(n.id)" 
+            (ngModelChange)="setQuantityForNeed(n.id, +$event)"
+            placeholder="Qty"
+            class="qty-input"
+          />
+          <button type="button" (click)="addToBasket(n)" class="btn-add">➕ Add to Basket</button>
+        </div>
+      </div>
+    </li>
+  </ul>
+</section>
+
+<!-- Bundles Tab -->
+<section *ngIf="activeTab() === 'bundles'">
+  <h3>{{ auth.isManager() ? 'Manage Bundles' : 'Available Bundles' }}</h3>
+  <app-admin-bundles *ngIf="auth.isManager()" [createOnly]="false" [viewOnly]="true"></app-admin-bundles>
+  <app-helper-bundles *ngIf="auth.isHelper()"></app-helper-bundles>
+</section>
 

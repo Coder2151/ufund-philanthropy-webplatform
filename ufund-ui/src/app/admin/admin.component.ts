@@ -1,26 +1,30 @@
 /**
- * AdminComponent — Create/Edit Needs
+ * AdminComponent — Create/Edit Needs & Manage Bundles
  *
- * v1.1 — Adds categories (multi), priority (dropdown), neededBy (date),
- *        and wires to NeedService.create/update.
+ * v1.2 — Adds tab system to switch between Needs and Bundles management.
  * 
  * @author Aarush Shetty
  *
- * @version 1.1
+ * @version 1.2
  */
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, signal } from '@angular/core';
 import { Need, NeedService, Priority } from '../services/need.service';
 import { FormArray, FormBuilder, FormControl, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
 import { CommonModule } from '@angular/common';
+import { RouterModule } from '@angular/router';
+import { AdminBundlesComponent } from '../admin-bundles/admin-bundles.component';
 
 @Component({
   selector: 'app-admin',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule],
+  imports: [CommonModule, ReactiveFormsModule, RouterModule, AdminBundlesComponent],
   templateUrl: './admin.component.html',
   styleUrls: ['./admin.component.css']
 })
 export class AdminComponent implements OnInit {
+
+  // Tab state
+  activeTab = signal<'needs' | 'bundles'>('needs');
 
   // Hard-coded categories for Sprint 3
   readonly allCategories = ['Clothing', "Men's", "Women's", "Child's", 'Food', 'Non-Perishable', 'Hygiene'];

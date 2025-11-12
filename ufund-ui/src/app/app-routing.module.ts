@@ -29,8 +29,8 @@ const routes: Routes = [
   { path: 'basket', component: BasketComponent, canActivate: [HelperGuard] },
   { path: 'admin', component: AdminComponent, canActivate: [ManagerGuard] },
 
-  // Helper-facing bundles page (lazy-load standalone component)
-  { path: 'bundles', loadComponent: () => import('./bundles/bundles.component').then(m => m.BundlesComponent) },
+  // Manager bundles management page (lazy-load standalone component)
+  { path: 'admin/bundles', loadComponent: () => import('./admin-bundles/manage-bundles.component').then(m => m.ManageBundlesComponent), canActivate: [ManagerGuard] },
 
   // wildcard last
   { path: '**', redirectTo: '/login' }

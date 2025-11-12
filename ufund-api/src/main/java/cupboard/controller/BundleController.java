@@ -30,6 +30,17 @@ public class BundleController
         this.service = service;
     }
 
+    /**
+     * Verifies that the request comes from a manager (username 'admin').
+     * @param user the username from the X-User header
+     * @throws IllegalArgumentException if user is not a manager
+     */
+    private void requireManager(String user) {
+        if (user == null || !user.equalsIgnoreCase("admin")) {
+            throw new IllegalArgumentException("Only managers can perform this action");
+        }
+    }
+
     @GetMapping
     public List<Bundle> list() throws IOException 
     {
@@ -44,23 +55,28 @@ public class BundleController
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping(consumes = MediaType.APPLICATION_JSON_VALUE)
-    public Bundle create(@RequestBody Bundle body) throws IOException 
+    public Bundle create(@RequestHeader(name = "X-User", required = false) String user, 
+                        @RequestBody Bundle body) throws IOException 
     {
-        
+        requireManager(user);
         return service.upsert(body);
     }
 
     @PutMapping(path = "/{id}", consumes = MediaType.APPLICATION_JSON_VALUE)
-    public Bundle update(@PathVariable String id, @RequestBody Bundle body) throws IOException 
+    public Bundle update(@RequestHeader(name = "X-User", required = false) String user,
+                        @PathVariable String id, @RequestBody Bundle body) throws IOException 
     {
+        requireManager(user);
         body.setId(id);
         return service.upsert(body);
     }
 
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @DeleteMapping("/{id}")
-    public void delete(@PathVariable String id) throws IOException 
+    public void delete(@RequestHeader(name = "X-User", required = false) String user,
+                      @PathVariable String id) throws IOException 
     {
+        requireManager(user);
         if (!service.delete(id)) 
         {
             throw new IllegalArgumentException("Bundle not found: " + id);

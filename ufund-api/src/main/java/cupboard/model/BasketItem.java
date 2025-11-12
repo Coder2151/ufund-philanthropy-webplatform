@@ -12,7 +12,7 @@ public class BasketItem {
 
     // Legacy fields for older code/tests
     private String name;
-    private int quantity;
+    private Integer quantity;  // Use Integer so it can be null if not provided
     private double price;   // price of the item (for enriched basket display)
 
     public BasketItem() {}
@@ -34,7 +34,7 @@ public class BasketItem {
 
     // Legacy getters used by tests
     public String getName() { return (name != null) ? name : id; }
-    public int getQuantity() { return quantity; }
+    public int getQuantity() { return (quantity != null) ? quantity : 1; }  // Default to 1 if not specified
     public double getPrice() { return price; }
 
     public void setName(String name) { this.name = name; this.id = name; }

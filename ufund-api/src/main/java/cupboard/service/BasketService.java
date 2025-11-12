@@ -210,17 +210,42 @@ public class BasketService {
         try {
             if (needService != null) {
                 for (BasketItem item : basket.getItems()) {
+                    System.out.println("Processing basket item: kind=" + item.getKind() + ", id=" + item.getId() + ", qty=" + item.getQuantity());
                     if ("need".equalsIgnoreCase(item.getKind())) {
                         Need need = needService.getNeed(item.getId());
                         if (need != null) {
+                            System.out.println("Reducing need " + need.getName() + " by " + item.getQuantity());
                             need.setQuantity(Math.max(0, need.getQuantity() - item.getQuantity()));
                             needService.updateNeed(need.getId(), need);
+                        }
+                    } else if ("bundle".equalsIgnoreCase(item.getKind())) {
+                        // For bundles, deduct quantities of all needs in the bundle
+                        Bundle bundle = bundleDao.findById(item.getId()).orElse(null);
+                        System.out.println("Processing bundle: " + item.getId() + ", found=" + (bundle != null));
+                        if (bundle != null && bundle.getContents() != null) {
+                            System.out.println("Bundle contents: " + bundle.getContents());
+                            // bundle.getContents() is a Map<String, Integer> where key is need name and value is quantity
+                            for (Map.Entry<String, Integer> entry : bundle.getContents().entrySet()) {
+                                String needName = entry.getKey();
+                                int bundleQty = entry.getValue();
+                                
+                                // Find the need by name and deduct (bundleQty * basketItem.quantity)
+                                Need need = findNeedByName(needName);
+                                System.out.println("Looking for need by name: " + needName + ", found=" + (need != null) + ", bundleQty=" + bundleQty + ", basketItemQty=" + item.getQuantity());
+                                if (need != null) {
+                                    int totalToDeduct = bundleQty * item.getQuantity();
+                                    System.out.println("Reducing " + need.getName() + " from " + need.getQuantity() + " by " + totalToDeduct);
+                                    need.setQuantity(Math.max(0, need.getQuantity() - totalToDeduct));
+                                    needService.updateNeed(need.getId(), need);
+                                }
+                            }
                         }
                     }
                 }
             }
         } catch (Exception e) {
             System.err.println("Error deducting stock: " + e.getMessage());
+            e.printStackTrace();
         }
 
         // Empty basket and persist
@@ -390,5 +415,22 @@ public class BasketService {
         } catch (IOException e) {
             System.err.println("Error persisting baskets: " + e.getMessage());
         }
+    }
+
+    /**
+     * Find a need by name (used for bundle content deduction).
+     */
+    private Need findNeedByName(String name) {
+        if (needDao == null) return null;
+        try {
+            for (Need n : needDao.findAll()) {
+                if (name.equalsIgnoreCase(n.getName())) {
+                    return n;
+                }
+            }
+        } catch (IOException e) {
+            System.err.println("Error finding need by name: " + e.getMessage());
+        }
+        return null;
     }
 }

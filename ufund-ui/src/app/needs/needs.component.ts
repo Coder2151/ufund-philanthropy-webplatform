@@ -1,6 +1,6 @@
 /**
- * NeedsComponent — Helper-facing Needs list
- * @version 1.1
+ * NeedsComponent — Helper-facing Needs & Bundles list with tabs
+ * @version 1.2
  * @author Aarush Shetty
  */
 import { Component, OnInit, signal, computed } from '@angular/core';
@@ -10,18 +10,23 @@ import { RouterModule } from '@angular/router';
 import { Need, NeedService } from '../services/need.service';
 import { AuthService } from '../services/auth.service';
 import { BasketService } from '../services/basket.service';
+import { AdminBundlesComponent } from '../admin-bundles/admin-bundles.component';
+import { HelperBundlesComponent } from '../helper-bundles/helper-bundles.component';
 import { PriorityBadgeComponent } from '../shared/priority-badge/priority-badge.component';
 
 @Component({
   selector: 'app-needs',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterModule, PriorityBadgeComponent],
+  imports: [CommonModule, FormsModule, RouterModule, PriorityBadgeComponent, AdminBundlesComponent, HelperBundlesComponent],
   templateUrl: './needs.component.html',
   styleUrls: ['./needs.component.css']
 })
 export class NeedsComponent implements OnInit {
   // Category options (can be centralized later)
   readonly allCategories = ['Clothing', "Men's", "Women's", "Child's", 'Food', 'Non-Perishable', 'Hygiene'];
+
+  // Tab state
+  activeTab = signal<'needs' | 'bundles'>('needs');
 
   // UI state
   search = signal<string>('');

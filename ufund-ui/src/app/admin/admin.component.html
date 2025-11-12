@@ -1,33 +1,60 @@
-<h2>Admin — Create or Edit Need</h2>
+<h2>Admin Panel</h2>
 
-<form [formGroup]="form" (ngSubmit)="submit()" class="panel">
-  <div class="grid">
-    <label>ID <input formControlName="id" /></label>
-    <label>Name <input formControlName="name" /></label>
-    <label>Type <input formControlName="type" /></label>
-    <label>Price <input type="number" formControlName="price" /></label>
-    <label>Quantity <input type="number" formControlName="quantity" /></label>
-    <label>Priority
-      <select formControlName="priority">
-        <option *ngFor="let p of priorities" [value]="p">{{ p | titlecase }}</option>
-      </select>
-    </label>
-    <label>Needed-By
-      <input type="date" formControlName="neededBy" />
-    </label>
-  </div>
+<nav class="admin-tabs">
+  <button 
+    type="button"
+    class="tab"
+    [class.active]="activeTab() === 'needs'"
+    (click)="activeTab.set('needs')">
+    📋 Create Need
+  </button>
+  <button 
+    type="button"
+    class="tab"
+    [class.active]="activeTab() === 'bundles'"
+    (click)="activeTab.set('bundles')">
+    📦 Create Bundle
+  </button>
+</nav>
 
-  <fieldset class="cats">
-    <legend>Categories</legend>
-    <label class="chip" *ngFor="let c of allCategories">
-      <input type="checkbox" [checked]="isSelected(c)" (change)="toggleCategory(c)" />
-      {{ c }}
-    </label>
-  </fieldset>
+<!-- Needs Tab -->
+<section *ngIf="activeTab() === 'needs'">
+  <h2>Admin — Create or Edit Need</h2>
 
-  <div class="actions">
-    <button type="submit" [disabled]="saving">Save</button>
-    <span class="ok" *ngIf="message">{{ message }}</span>
-    <span class="err" *ngIf="error">{{ error }}</span>
-  </div>
-</form>
+  <form [formGroup]="form" (ngSubmit)="submit()" class="panel">
+    <div class="grid">
+      <label>ID <input formControlName="id" /></label>
+      <label>Name <input formControlName="name" /></label>
+      <label>Type <input formControlName="type" /></label>
+      <label>Price <input type="number" formControlName="price" /></label>
+      <label>Quantity <input type="number" formControlName="quantity" /></label>
+      <label>Priority
+        <select formControlName="priority">
+          <option *ngFor="let p of priorities" [value]="p">{{ p | titlecase }}</option>
+        </select>
+      </label>
+      <label>Needed-By
+        <input type="date" formControlName="neededBy" />
+      </label>
+    </div>
+
+    <fieldset class="cats">
+      <legend>Categories</legend>
+      <label class="chip" *ngFor="let c of allCategories">
+        <input type="checkbox" [checked]="isSelected(c)" (change)="toggleCategory(c)" />
+        {{ c }}
+      </label>
+    </fieldset>
+
+    <div class="actions">
+      <button type="submit" [disabled]="saving">Save</button>
+      <span class="ok" *ngIf="message">{{ message }}</span>
+      <span class="err" *ngIf="error">{{ error }}</span>
+    </div>
+  </form>
+</section>
+
+<!-- Bundles Tab -->
+<section *ngIf="activeTab() === 'bundles'">
+  <app-admin-bundles [createOnly]="true"></app-admin-bundles>
+</section>

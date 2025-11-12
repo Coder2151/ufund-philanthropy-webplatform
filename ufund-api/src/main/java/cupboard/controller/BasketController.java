@@ -114,8 +114,10 @@ public class BasketController {
     @PostMapping("/checkout")
     public ResponseEntity<?> checkout(@RequestHeader(value = "X-User", required = false) String user) {
         String currentUser = getCurrentUser(user);
+        log.info("CHECKOUT initiated for user: {}", currentUser);
         try {
             Map<String, Object> summary = service.checkout(currentUser);
+            log.info("CHECKOUT completed for user: {}, summary: {}", currentUser, summary);
             return ResponseEntity.ok(summary);
         } catch (IllegalStateException ex) {
             log.error("Checkout failed for {}: {}", currentUser, ex.getMessage());
