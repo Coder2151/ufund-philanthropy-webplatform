@@ -43,10 +43,9 @@ public class BasketController {
 
     @GetMapping
     public Basket view(@RequestHeader(value = "X-User", required = false) String user) {
-        // Return enriched basket so frontend sees all item details (name, price, etc.)
         String currentUser = getCurrentUser(user);
         log.info("GET /api/basket for user: {}", currentUser);
-        return service.viewEnriched(currentUser);
+        return service.getEnriched(currentUser);
     }
 
     /* ---------------- Legacy-compatible controller API used by older tests ---------------- */
@@ -76,7 +75,7 @@ public class BasketController {
     public ResponseEntity<?> legacyCheckout(@RequestParam("user") String user) {
         if ("admin".equals(user)) return ResponseEntity.status(403).build();
         try {
-            Basket b = service.checkout(user);
+            Basket b = service.checkoutLegacy(user);
             return ResponseEntity.ok(b);
         } catch (IllegalStateException ex) {
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
@@ -89,61 +88,35 @@ public class BasketController {
         String currentUser = getCurrentUser(user);
         log.info("Received add-to-basket request from {}: kind={}, id={}, qty={}", currentUser, item.getKind(), item.getId(), item.getQuantity());
         
-        // Validate quantity
-        if (item.getQuantity() <= 0) {
-            log.warn("Invalid quantity: {}", item.getQuantity());
-            return ResponseEntity.badRequest().body(Map.of("error", "Quantity must be greater than 0"));
+        try {
+            service.addItem(currentUser, item);
+            return ResponseEntity.status(HttpStatus.CREATED).body(service.getEnriched(currentUser));
+        } catch (IllegalArgumentException e) {
+            log.warn("Invalid item: {}", e.getMessage());
+            return ResponseEntity.badRequest().body(Map.of("error", e.getMessage()));
         }
-        
-        service.addItemForUser(item, currentUser);
-        // return enriched basket so UI sees full item details (name, price, etc.)
-        return ResponseEntity.status(HttpStatus.CREATED).body(service.viewEnriched(currentUser));
     }
 
     @DeleteMapping("/{index}")
     public ResponseEntity<?> removeItem(@PathVariable int index, @RequestHeader(value = "X-User", required = false) String user) {
         String currentUser = getCurrentUser(user);
         log.info("Removing item {} for user {}", index, currentUser);
-        service.removeItemForUser(index, currentUser);
-        // return enriched basket so UI sees full item details
-        return ResponseEntity.ok(service.viewEnriched(currentUser));
+        
+        try {
+            service.removeItem(currentUser, index);
+            return ResponseEntity.ok(service.getEnriched(currentUser));
+        } catch (IndexOutOfBoundsException e) {
+            log.warn("Invalid index: {}", index);
+            return ResponseEntity.badRequest().body(Map.of("error", "Invalid item index"));
+        }
     }
 
     @PostMapping("/checkout")
     public ResponseEntity<?> checkout(@RequestHeader(value = "X-User", required = false) String user) {
         String currentUser = getCurrentUser(user);
         try {
-            // Get the enriched basket BEFORE checkout (shows items being purchased)
-            Basket checkoutBasket = service.viewEnriched(currentUser);
-            log.info("Checkout for {}: basket has {} items", currentUser, checkoutBasket.getItems().size());
-            
-            // Log each item for debugging
-            for (BasketItem item : checkoutBasket.getItems()) {
-                log.info("Checkout item: kind={}, id={}, qty={}, price={}", item.getKind(), item.getId(), item.getQuantity(), item.getPrice());
-            }
-            
-            // Calculate total (sum of price * quantity for each item)
-            double total = checkoutBasket.getItems().stream()
-                .mapToDouble(item -> item.getPrice() * item.getQuantity())
-                .sum();
-            
-            // Calculate total quantity (sum of all quantities, not count of unique items)
-            int totalQuantity = checkoutBasket.getItems().stream()
-                .mapToInt(BasketItem::getQuantity)
-                .sum();
-            
-            log.info("Checkout calculated: total={}, totalQuantity={}", total, totalQuantity);
-            
-            // Perform checkout (this clears the basket)
-            service.checkout(currentUser);
-            
-            // Return checkout summary with the calculated values
-            return ResponseEntity.ok(Map.of(
-                "success", true,
-                "items", checkoutBasket.getItems(),
-                "total", total,
-                "totalQuantity", totalQuantity
-            ));
+            Map<String, Object> summary = service.checkout(currentUser);
+            return ResponseEntity.ok(summary);
         } catch (IllegalStateException ex) {
             log.error("Checkout failed for {}: {}", currentUser, ex.getMessage());
             return ResponseEntity.status(HttpStatus.CONFLICT).body(Map.of("error", ex.getMessage()));
@@ -153,9 +126,8 @@ public class BasketController {
     @PostMapping("/clear")
     public ResponseEntity<?> clear(@RequestHeader(value = "X-User", required = false) String user) {
         String currentUser = getCurrentUser(user);
-        service.clearForUser(currentUser);
-        // return enriched basket (will be empty after clear)
-        return ResponseEntity.ok(service.viewEnriched(currentUser));
+        service.clearBasket(currentUser);
+        return ResponseEntity.ok(service.getEnriched(currentUser));
     }
 }
 

@@ -61,8 +61,10 @@ class BasketServiceTest {
         when(needService.getNeed("water")).thenReturn(n);
         service.add("u3", "water", 3);
 
-        var emptied = service.checkout("u3");
-        assertTrue(emptied.getItems().isEmpty());
+        var result = service.checkout("u3");
+        assertTrue(((Number) result.get("success")).doubleValue() > 0);
+        assertTrue(result.containsKey("total"));
+        assertTrue(result.containsKey("totalQuantity"));
 
         // verify needService.updateNeed called with reduced quantity
         ArgumentCaptor<Need> captor = ArgumentCaptor.forClass(Need.class);

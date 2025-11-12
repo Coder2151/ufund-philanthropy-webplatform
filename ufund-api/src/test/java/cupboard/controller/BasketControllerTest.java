@@ -8,6 +8,7 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
+import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
 import static org.mockito.Mockito.*;
@@ -83,8 +84,13 @@ class BasketControllerTest {
         verify(service).remove("helper1", "water", null);
 
         // Setup checkout
-        Basket emptied = new Basket("helper1");
-        when(service.checkout("helper1")).thenReturn(emptied);
+        Map<String, Object> checkoutSummary = Map.of(
+            "success", true,
+            "total", 100.0,
+            "totalQuantity", 5,
+            "items", new ArrayList<>()
+        );
+        when(service.checkout("helper1")).thenReturn(checkoutSummary);
 
         var respCheckout = controller.checkout("helper1");
         assertEquals(200, respCheckout.getStatusCode().value());
