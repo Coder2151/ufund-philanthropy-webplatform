@@ -27,6 +27,8 @@ export class NeedsComponent implements OnInit {
   search = signal<string>('');
   selectedCats = signal<string[]>([]);
   sortMode = signal<'priorityDesc' | 'neededByAsc'>('priorityDesc');
+  needQuantities = signal<{ [needId: string]: number }>({});
+  message = signal<string>('');
 
   // Data
   loading = signal<boolean>(false);
@@ -58,13 +60,43 @@ export class NeedsComponent implements OnInit {
   }
 
   addToBasket(need: Need): void {
-    this.basketSvc.add({ kind: 'need', id: need.id }).subscribe({
-      next: () => window.alert(`Added \"${need.name}\" to basket`),
+    const qty = this.getQuantityForNeed(need.id) || 1;
+    if (qty <= 0) {
+      this.message.set(`❌ Please enter a quantity greater than 0`);
+      // Auto-clear message after 4 seconds
+      setTimeout(() => this.message.set(''), 4000);
+      return;
+    }
+    this.basketSvc.add({ kind: 'need', id: need.id, quantity: qty }).subscribe({
+      next: () => {
+        this.message.set(`✓ Added ${qty} \"${need.name}\" to basket`);
+        this.clearQuantityForNeed(need.id);
+        // Auto-clear message after 4 seconds
+        setTimeout(() => this.message.set(''), 4000);
+      },
       error: (err) => {
         console.error('Add to basket failed', err);
-        window.alert('Failed to add to basket');
+        this.message.set(`❌ Failed to add to basket`);
+        // Auto-clear message after 4 seconds
+        setTimeout(() => this.message.set(''), 4000);
       }
     });
+  }
+
+  getQuantityForNeed(needId: string): number {
+    return this.needQuantities()[needId] || 1;
+  }
+
+  setQuantityForNeed(needId: string, qty: number): void {
+    const updated = { ...this.needQuantities() };
+    updated[needId] = qty;
+    this.needQuantities.set(updated);
+  }
+
+  clearQuantityForNeed(needId: string): void {
+    const updated = { ...this.needQuantities() };
+    delete updated[needId];
+    this.needQuantities.set(updated);
   }
 
   private fetch(): void {

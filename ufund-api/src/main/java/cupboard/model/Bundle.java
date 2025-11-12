@@ -2,6 +2,7 @@ package cupboard.model;
 
 import java.util.LinkedHashMap;
 import java.util.Map;
+import com.fasterxml.jackson.annotation.JsonIgnoreProperties;
 
 /**
  * Represents a pre-configured funding bundle (template) that helpers can fund.
@@ -12,6 +13,7 @@ import java.util.Map;
  * @author Alan Wheeler
  * @version 1.0
  */
+@JsonIgnoreProperties(ignoreUnknown = true)
 public class Bundle {
     private String id;
     private String name;

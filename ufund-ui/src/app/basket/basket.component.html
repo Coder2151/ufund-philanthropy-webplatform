@@ -1,24 +1,44 @@
-<h2>Basket</h2>
-<p *ngIf="!items().length">Your basket is empty.</p>
+<div class="basket-container">
+  <h2>Shopping Basket</h2>
+  
+  <div *ngIf="!items().length" class="empty-basket">
+    <p>Your basket is empty.</p>
+  </div>
 
-<table class="tbl" *ngIf="items().length">
-  <thead><tr><th>#</th><th>Name</th><th>Kind</th><th>Price</th><th>Qty</th><th>Total</th><th></th></tr></thead>
-  <tbody>
-    <tr *ngFor="let it of items(); let i = index">
-      <td>{{ i + 1 }}</td>
-      <td>{{ it.name || it.id }}</td>
-      <td>{{ it.kind }}</td>
-      <td>{{ it.price ? (it.price | currency:'USD':'symbol':'1.2-2') : '-' }}</td>
-      <td>{{ it.quantity || 1 }}</td>
-      <td>{{ (it.price || 0) * (it.quantity || 1) | currency:'USD':'symbol':'1.2-2' }}</td>
-      <td><button type="button" (click)="remove(i)">Remove</button></td>
-    </tr>
-  </tbody>
-</table>
+  <div *ngIf="items().length" class="basket-content">
+    <table class="basket-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Unit Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let it of aggregatedItems(); let i = index" class="basket-row">
+          <td class="item-name">{{ it.name || it.id }}</td>
+          <td class="unit-price">{{ it.price ? (it.price | currency:'USD':'symbol':'1.2-2') : '-' }}</td>
+          <td class="quantity">{{ it.quantity || 1 }}</td>
+          <td class="line-total">{{ (it.price || 0) * (it.quantity || 1) | currency:'USD':'symbol':'1.2-2' }}</td>
+          <td class="action"><button type="button" class="remove-btn" (click)="remove(i)">Remove</button></td>
+        </tr>
+      </tbody>
+    </table>
 
-<div class="actions">
-  <button type="button" (click)="checkout()">Checkout</button>
-  <button type="button" (click)="clear()">Clear</button>
+    <div class="basket-summary">
+      <div class="total-row">
+        <span class="total-label">Basket Total:</span>
+        <span class="total-amount">{{ getBasketTotal() | currency:'USD':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <div class="basket-actions">
+      <button type="button" class="checkout-btn" (click)="checkout()">Proceed to Checkout</button>
+      <button type="button" class="clear-btn" (click)="clear()">Clear Basket</button>
+    </div>
+  </div>
+
+  <p *ngIf="message()" class="message">{{ message() }}</p>
 </div>
-
-<p *ngIf="message()">{{ message() }}</p>

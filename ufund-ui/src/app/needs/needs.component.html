@@ -1,5 +1,9 @@
 <h2>Needs</h2>
 
+<section *ngIf="message()" class="notification" [class.success]="message().startsWith('✓')" [class.error]="message().startsWith('❌')">
+  {{ message() }}
+</section>
+
 <section class="toolbar">
   <input type="search" placeholder="Search…" [ngModel]="search()" (ngModelChange)="search.set($event)" (keyup.enter)="onEnter()" />
   <select [ngModel]="sortMode()" (ngModelChange)="sortMode.set($event)" (change)="onSortChange()">
@@ -45,7 +49,17 @@
     </div>
     <div class="actions">
       <a *ngIf="auth.isManager()" [routerLink]="['/detail', n.id]" class="btn-link">✏️ Edit</a>
-      <button *ngIf="auth.isHelper()" type="button" (click)="addToBasket(n)">➕ Add to Basket</button>
+      <div *ngIf="auth.isHelper()" class="basket-controls">
+        <input 
+          type="number" 
+          min="0" 
+          [ngModel]="getQuantityForNeed(n.id)" 
+          (ngModelChange)="setQuantityForNeed(n.id, +$event)"
+          placeholder="Qty"
+          class="qty-input"
+        />
+        <button type="button" (click)="addToBasket(n)" class="btn-add">➕ Add to Basket</button>
+      </div>
     </div>
   </li>
 </ul>

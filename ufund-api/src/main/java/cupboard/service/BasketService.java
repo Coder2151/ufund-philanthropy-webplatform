@@ -41,10 +41,20 @@ public class BasketService {
         if (this.basketDao != null) {
             try {
                 Map<String, Basket> loaded = this.basketDao.loadAll();
-                if (loaded != null) this.baskets.putAll(loaded);
+                System.err.println("DEBUG: BasketService constructor: loaded " + (loaded != null ? loaded.size() : 0) + " baskets from disk");
+                if (loaded != null) {
+                    this.baskets.putAll(loaded);
+                    for (String key : loaded.keySet()) {
+                        System.err.println("DEBUG: Loaded basket for user: " + key + " with " + loaded.get(key).getItems().size() + " items");
+                    }
+                }
             } catch (Exception ex) {
+                System.err.println("DEBUG: Error loading baskets on startup: " + ex.getMessage());
+                ex.printStackTrace();
                 // ignore loading errors on startup
             }
+        } else {
+            System.err.println("DEBUG: BasketFileDAO is NULL!");
         }
     }
 
@@ -68,16 +78,41 @@ public class BasketService {
     }
 
     public Basket view() { return basket; }
+    
+    /**
+     * Get enriched basket for a specific user
+     */
+    public Basket viewEnriched(String username) {
+        if (username == null) username = DEFAULT_USER;
+        Basket effective = (basketDao != null) ? get(username) : basket;
+        System.err.println("DEBUG: viewEnriched(" + username + ") called. effective basket has " + effective.getItems().size() + " items");
+        return enrichBasket(effective);
+    }
+    
     public Basket viewEnriched() {
+        // Legacy method: defaults to "demo" user for backwards compatibility
+        return viewEnriched(DEFAULT_USER);
+    }
+    
+    /**
+     * Enrich a basket with full item details (name, price) from needs and bundles DAOs
+     */
+    private Basket enrichBasket(Basket effective) {
+        
+        // Create enriched basket with same username
         Basket enriched = new Basket();
+        enriched.setUsername(effective.getUsername());
         enriched.setItems(new ArrayList<>());
-        // choose effective basket: persisted per-user when available, otherwise global
-        Basket effective = (basketDao != null) ? get(DEFAULT_USER) : basket;
         
         try {
             Map<String, Need> needMap = new HashMap<>();
             if (needDao != null) {
-                needDao.findAll().forEach(n -> needMap.put(n.getId(), n));
+                List<Need> allNeeds = needDao.findAll();
+                System.err.println("DEBUG: needDao found " + allNeeds.size() + " needs");
+                allNeeds.forEach(n -> needMap.put(n.getId(), n));
+                System.err.println("DEBUG: needMap populated with " + needMap.size() + " entries");
+            } else {
+                System.err.println("DEBUG: needDao is NULL");
             }
             
             Map<String, Bundle> bundleMap = new HashMap<>();
@@ -85,30 +120,44 @@ public class BasketService {
                 bundleDao.findAll().forEach(b -> bundleMap.put(b.getId(), b));
             }
             
+            // Enrich each item from the effective basket
             for (BasketItem item : effective.getItems()) {
+                System.err.println("DEBUG: Enriching item kind=" + item.getKind() + " id=" + item.getId());
                 BasketItem enriched_item = new BasketItem(item.getKind(), item.getId());
+                enriched_item.setQuantity(item.getQuantity() > 0 ? item.getQuantity() : 1);
+                
                 if ("need".equals(item.getKind())) {
                     Need n = needMap.get(item.getId());
                     if (n != null) {
+                        System.err.println("DEBUG: Found need " + n.getId() + " name=" + n.getName() + " price=" + n.getPrice());
                         enriched_item.setName(n.getName());
                         enriched_item.setPrice(n.getPrice());
-                        // Preserve requested quantity from the basket item when present
-                        enriched_item.setQuantity(item.getQuantity() > 0 ? item.getQuantity() : 1);
+                    } else {
+                        System.err.println("DEBUG: Need not found for id=" + item.getId());
+                        // Fallback: use item's existing name/price if need not found
+                        enriched_item.setName(item.getName());
+                        enriched_item.setPrice(item.getPrice());
                     }
                 } else if ("bundle".equals(item.getKind())) {
                     Bundle b = bundleMap.get(item.getId());
                     if (b != null) {
                         enriched_item.setName(b.getName());
                         enriched_item.setPrice(b.getPrice());
-                        enriched_item.setQuantity(item.getQuantity() > 0 ? item.getQuantity() : 1); // Bundles: default to 1
+                    } else {
+                        // Fallback: use item's existing name/price if bundle not found
+                        enriched_item.setName(item.getName());
+                        enriched_item.setPrice(item.getPrice());
                     }
                 }
                 enriched.getItems().add(enriched_item);
             }
         } catch (IOException ex) {
             // on error, return non-enriched basket
+            System.err.println("Error enriching basket: " + ex.getMessage());
+            ex.printStackTrace();
         }
         
+        System.err.println("DEBUG: Returning enriched basket with " + enriched.getItems().size() + " items");
         return enriched;
     }
 
@@ -129,8 +178,34 @@ public class BasketService {
         }
     }
 
+    public void addItemForUser(BasketItem item, String username) {
+        if (username == null) username = DEFAULT_USER;
+        if (!"need".equalsIgnoreCase(item.getKind()) && !"bundle".equalsIgnoreCase(item.getKind())) {
+            throw new IllegalArgumentException("kind must be 'need' or 'bundle'");
+        }
+        if (basketDao != null) {
+            Basket userBasket = get(username);
+            BasketItem toAdd = new BasketItem(item.getKind().toLowerCase(Locale.ROOT), item.getId());
+            toAdd.setQuantity(item.getQuantity() > 0 ? item.getQuantity() : 1);
+            userBasket.getItems().add(toAdd);
+            persistBaskets();
+        } else {
+            BasketItem toAdd = new BasketItem(item.getKind().toLowerCase(Locale.ROOT), item.getId());
+            toAdd.setQuantity(item.getQuantity() > 0 ? item.getQuantity() : 1);
+            basket.getItems().add(toAdd);
+        }
+    }
+
     public void removeItem(int index) {
         Basket effective = (basketDao != null) ? get(DEFAULT_USER) : basket;
+        if (index < 0 || index >= effective.getItems().size()) return;
+        effective.getItems().remove(index);
+        if (basketDao != null) persistBaskets();
+    }
+
+    public void removeItemForUser(int index, String username) {
+        if (username == null) username = DEFAULT_USER;
+        Basket effective = (basketDao != null) ? get(username) : basket;
         if (index < 0 || index >= effective.getItems().size()) return;
         effective.getItems().remove(index);
         if (basketDao != null) persistBaskets();
@@ -170,7 +245,9 @@ public class BasketService {
 
     /** Get a user's basket (creates if missing). */
     public Basket get(String username) {
-        if (username == null) username = "";
+        if (username == null || username.trim().isEmpty()) {
+            username = DEFAULT_USER;
+        }
         return baskets.computeIfAbsent(username, u -> new Basket(u));
     }
 
@@ -358,6 +435,13 @@ public class BasketService {
 
     public void clear() {
         Basket effective = (basketDao != null) ? get(DEFAULT_USER) : basket;
+        effective.clear();
+        if (basketDao != null) persistBaskets();
+    }
+
+    public void clearForUser(String username) {
+        if (username == null) username = DEFAULT_USER;
+        Basket effective = (basketDao != null) ? get(username) : basket;
         effective.clear();
         if (basketDao != null) persistBaskets();
     }
