@@ -6,6 +6,42 @@ h2 {
   font-weight: 700;
 }
 
+h3 {
+  font-size: 1.5rem;
+  color: #333;
+  margin-bottom: 1rem;
+  font-weight: 600;
+}
+
+/* Tab Navigation */
+.needs-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #ddd;
+}
+
+.needs-tabs .tab {
+  padding: 12px 20px;
+  border: none;
+  background: none;
+  cursor: pointer;
+  font-size: 16px;
+  font-weight: 500;
+  color: #666;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.needs-tabs .tab:hover {
+  color: #333;
+}
+
+.needs-tabs .tab.active {
+  color: #2196f3;
+  border-bottom-color: #2196f3;
+}
+
 /* Notification styles */
 .notification {
   padding: 1rem 1.5rem;

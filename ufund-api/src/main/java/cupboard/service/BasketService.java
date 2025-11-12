@@ -220,7 +220,7 @@ public class BasketService {
                         }
                     } else if ("bundle".equalsIgnoreCase(item.getKind())) {
                         // For bundles, deduct quantities of all needs in the bundle
-                        Bundle bundle = bundleDao.findById(item.getId()).orElse(null);
+                        Bundle bundle = (bundleDao != null) ? bundleDao.findById(item.getId()).orElse(null) : null;
                         System.out.println("Processing bundle: " + item.getId() + ", found=" + (bundle != null));
                         if (bundle != null && bundle.getContents() != null) {
                             System.out.println("Bundle contents: " + bundle.getContents());

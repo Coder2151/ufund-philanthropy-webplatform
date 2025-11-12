@@ -18,7 +18,7 @@
   <li *ngFor="let b of bundles()" class="card">
     <div class="head">
       <h3>{{ b.name }}</h3>
-      <span class="price">💰 {{ b.price | currency:'USD':'symbol':'1.0-0' }}</span>
+      <span class="price">💰 {{ b.price | currency:'USD':'symbol':'1.2-2' }}</span>
     </div>
     <p class="desc">{{ b.description }}</p>
     <div class="contents" *ngIf="b.contents && (b.contents | keyvalue).length > 0">

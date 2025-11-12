@@ -2,7 +2,7 @@
 <div class="grid">
   <div class="card" *ngFor="let n of topNeeds" [routerLink]="['/detail', n.id]">
     <h3>{{ n.name }}</h3>
-    <div>Price: {{ n.price | currency:'USD':'symbol':'1.0-0' }}</div>
+    <div>Price: {{ n.price | currency:'USD':'symbol':'1.2-2' }}</div>
     <div>Qty: {{ n.quantity }}</div>
   </div>
 </div>
