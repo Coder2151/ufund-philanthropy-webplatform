@@ -1,0 +1,16 @@
+@startuml Login Sequence - Helper/Manager Login
+title Login flow: Angular -> Spring Boot
+
+actor User
+participant "LoginComponent" as UI
+participant "AuthService (Angular)" as NGAuth
+participant "AuthController (API)" as ApiAuth
+
+User -> UI: Enter username
+UI -> NGAuth: login(username)
+NGAuth -> ApiAuth: POST /api/auth/login {username}
+ApiAuth --> NGAuth: 200 {username, role}
+NGAuth --> UI: Identity(username, role)
+UI -> UI: Navigate role == manager ? /admin : /needs
+
+@enduml

@@ -1,0 +1,22 @@
+@startuml Checkout Sequence - Helper Checkout
+title Checkout flow: Angular -> Spring Boot -> DAOs
+
+actor User
+participant "BasketComponent" as UIBasket
+participant "BasketService (Angular)" as NGBasket
+participant "BasketController (API)" as ApiBasket
+participant "BasketService (server)" as SvcBasket
+database "NeedFileDAO" as NeedDAO
+database "BasketFileDAO" as BasketDAO
+
+User -> UIBasket: Click "Checkout"
+UIBasket -> NGBasket: checkout()
+NGBasket -> ApiBasket: POST /api/basket/checkout\nHeaders: X-User
+ApiBasket -> SvcBasket: checkout(user)
+SvcBasket -> NeedDAO: deduct stock for items
+SvcBasket -> BasketDAO: clear user's basket
+SvcBasket --> ApiBasket: Basket (now empty)
+ApiBasket --> NGBasket: 200 Basket
+NGBasket --> UIBasket: updated Basket
+
+@enduml

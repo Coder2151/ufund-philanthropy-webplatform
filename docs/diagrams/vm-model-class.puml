@@ -1,0 +1,59 @@
+@startuml ViewModel & Model Class Diagram (Minimal)
+title VM/Model overview (Sprint 1/2 core)
+
+package "ViewModel (Spring Boot)" {
+  class AuthController
+  class NeedController
+  class BasketController
+
+  class NeedService {
+    +list(): List<Need>
+    +get(name: String): Need
+    +search(q: String): List<Need>
+    +create(n: Need): Need
+    +update(name: String, n: Need): Need
+    +remove(name: String): void
+  }
+
+  class BasketService {
+    +get(user: String): Basket
+    +add(user: String, name: String, qty: Integer): Basket
+    +remove(user: String, name: String, qty: Integer): Basket
+    +checkout(user: String): Basket
+  }
+}
+
+package "Model (Domain & Persistence)" {
+  class Need {
+    - name: String
+    - cost: number
+    - quantity: int
+    - type: String
+  }
+
+  class Basket {
+    - username: String
+    - items: List<BasketItem>
+  }
+
+  class BasketItem {
+    - name: String
+    - quantity: int
+  }
+
+  class NeedFileDAO
+  class BasketFileDAO
+}
+
+AuthController ..> NeedController : none (auth only)
+NeedController --> NeedService
+BasketController --> BasketService
+
+NeedService --> NeedFileDAO
+BasketService --> BasketFileDAO
+BasketService --> NeedFileDAO : reads/updates stock
+
+Basket o-- "*" BasketItem
+BasketItem ..> Need : references by name
+
+@enduml

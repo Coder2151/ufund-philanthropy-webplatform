@@ -183,6 +183,12 @@ Implementation note: the frontend `AuthService` sets the `X-User` header on HTTP
 > to help illustrate the end-to-end flow._
 
 > _**[Sprint 4]** To adequately show your system, you will need to present the **class diagrams** where relevant in your design. Some additional tips:_
+#### Diagrams (minimal PlantUML)
+- Sequence: Login flow — see `docs/diagrams/login-sequence.puml`.
+- Sequence: Checkout flow — see `docs/diagrams/checkout-sequence.puml`.
+
+These show the end-to-end interactions between Angular components/services and Spring Boot controllers/services for the key Sprint 1/2 flows.
+
  >* _Class diagrams only apply to the **ViewModel** and **Model** Tier_
 >* _A single class diagram of the entire system will not be effective. You may start with one, but will be need to break it down into smaller sections to account for requirements of each of the Tier static models below._
  >* _Correct labeling of relationships with proper notation for the relationship type, multiplicities, and navigation information will be important._
@@ -223,6 +229,8 @@ Design notes (Sprint 1):
 > static models (UML class diagrams) with some details such as associations (connections) between classes, and critical attributes and methods. (**Be sure** to revisit the Static **UML Review Sheet** to ensure your class diagrams are using correct format and syntax.)_
 > 
 ![Replace with your ViewModel Tier class diagram 1, etc.](model-placeholder.png)
+
+Class diagram (VM/Model minimal): see `docs/diagrams/vm-model-class.puml`.
 
 ### Model Tier
 > _**[Sprint 1]** List the classes supporting this tier and provide a description of there purpose._
@@ -288,6 +296,22 @@ Backend automated tests (JUnit) included in the repository exercise core functio
   - `BasketFileDAOTest.java` — tests loading and saving baskets, handling missing files, and creating parent directories.
 - Service-tier
   - `NeedServiceTest.java` — tests create/get/search/update/delete behavior for needs.
+Sprint 3 test additions (executed/verified in Sprint 4)
+
+- Controller-tier:
+  - `AuthControllerTest.java` — verifies role mapping in login, `me` header inference, and logout response semantics.
+  - `BasketControllerTest.java` — enforces 403 for admin on basket endpoints; verifies helper flows delegate to service: get/add/remove (qty and whole-line)/checkout.
+  - `NeedControllerIntegrationTest.java` — file-backed integration validating that create/update/delete mutate on-disk JSON and survive service recreation.
+- Service-tier:
+  - `BasketServiceTest.java` — caps add quantity to available stock; removes entire line when qty is null; checkout clears basket and reduces corresponding `Need` quantity.
+  - `BasketServiceIntegrationTest.java` — persists baskets across service re-instantiation; ensures checkout persists an emptied basket.
+  - `NeedServiceTest.java` — exercises create/get/search (case-insensitive), update, and delete against a test JSON file path.
+- Persistence-tier:
+  - `BasketFileDAOTest.java` — loads expected structure, handles missing file as empty, saves and reloads, and creates parent directories on save.
+- App/bootstrap:
+  - `WebConfigTest.java` — confirms CORS mapping `/**` and allowed HTTP methods; idempotent application.
+  - `UfundApiApplicationTests.java` — Spring Boot context load and main bean presence.
+
   - `BasketServiceTest.java` — tests add (stock cap), remove, and checkout behavior.
   - `BasketServiceIntegrationTest.java` — integration tests that validate persistence across service recreation and checkout persistence.
 - Controller-tier
@@ -302,7 +326,12 @@ Acceptance status (Sprint 2):
 - Core user stories implemented in code: Login, List/Search Needs, Add/Remove to Basket, Checkout, Need CRUD for Manager.
 - Unit and integration tests exercise these behaviors at the service and controller levels. A manual acceptance test plan exists at `etc/Acceptance Test Plan.xlsx` for higher-level verification.
 
-If you want I can run the full test suite (`mvn test`) and include exact pass/fail numbers and test output in this document before finalizing the Sprint 2 section.
+
+Sprint 4 — testing summary
+
+
+
+
 
 ## Ongoing Rationale
 >_**[Sprint 1, 2, 3 & 4]** Throughout the project, provide a time stamp **(yyyy/mm/dd): Sprint # and description** of any _**mayor**_ team decisions or design milestones/changes and corresponding justification._
@@ -322,3 +351,13 @@ If you want I can run the full test suite (`mvn test`) and include exact pass/fa
 - Added unit and integration tests that exercise DAO persistence, service logic, and controller endpoints. Rationale: increasing confidence in correctness (especially persistence across restarts) and to provide automated verification of core user stories.
 - Enabled CORS in `WebConfig` and use `AuthService.headersWithUser()` on the frontend to provide the acting username header. Rationale: smooth developer workflow for SPA ↔ API integration during development and demo.
 - Future considerations (post-MVP): migrate persistence to a transactional database, implement proper authentication (tokens/sessions), and improve concurrency handling for higher throughput and robustness.
+
+
+2025/11/13: Sprint 3 — design decisions and rationale
+
+- Frontend navigation and UX: Introduced dedicated Need Detail and Need Search views (`ufund-ui/src/app/need-detail`, `ufund-ui/src/app/need-search`) to streamline browsing and discovery. Added role-based route guards (`guards/helper.guard.ts`, `guards/manager.guard.ts`) to prevent navigation to unauthorized views.
+- User feedback: Surfaced operational messages via `MessageService` and the `messages` component to inform users about actions such as adds/removes and checkout.
+- Authorization hardening: Preserved the stateless `X-User` approach while tightening controller checks (e.g., basket endpoints return 403 to `admin`), verified by controller tests.
+- Persistence robustness: Ensured DAOs create parent directories on save; maintained snapshot-on-write strategy for deterministic behavior (see `BasketFileDAOTest.saveAll_createsParentDirectories`).
+- Test coverage expansion: Added/expanded controller, service, and integration tests to validate search, basket add/remove, checkout stock deduction, and persistence across restarts. Total backend JUnit tests approximate ~31 across tiers.
+- Non-goals in Sprint 3: No new API endpoints; focused on stabilization and user experience improvements using existing REST surfaces.
