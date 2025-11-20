@@ -1,51 +1,82 @@
+/**
+ * NeedService + Need model
+ *
+ * v1.1 — Added fields: categories, priority, neededBy.
+ *        Added list() query params and a get(id) helper.
+ *
+ * @version 1.1
+ * @author RG Stracks
+ */
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { MessageService } from './message.service';
-import { AuthService } from './auth.service';
+import { HttpClient, HttpParams } from '@angular/common/http';
+import { Observable, map, of, catchError, throwError, switchMap } from 'rxjs';
 
-export interface Need {
+export type Priority = 'CRITICAL' | 'HIGH' | 'MEDIUM';
+
+export interface Need 
+{
+  id: string;
   name: string;
-  cost: number;
+  type?: string;
+  price: number;
   quantity: number;
-  type: string;
+  categories: string[];
+  priority: Priority;
+  neededBy?: string | null;
+  description?: string | null;
 }
 
 @Injectable({ providedIn: 'root' })
 export class NeedService {
-  constructor(
-    private http: HttpClient,
-    private messages: MessageService,
-    private auth: AuthService
-  ) {}
+  private readonly baseUrl = '/api/needs';
 
-  list(): Observable<Need[]> {
-    this.log('fetched needs');
-    return this.http.get<Need[]>('/api/needs');
+  constructor(private http: HttpClient) {}
+
+  list(opts?: { search?: string; categories?: string[]; sort?: 'priorityDesc' | 'neededByAsc' }): Observable<Need[]> 
+  {
+    let params = new HttpParams();
+    if (opts?.search) params = params.set('search', opts.search);
+    if (opts?.categories?.length) params = params.set('categories', opts.categories.join(','));
+    if (opts?.sort) params = params.set('sort', opts.sort);
+    return this.http.get<Need[]>(this.baseUrl, { params });
   }
 
-  get(name: string): Observable<Need> {
-    this.log(`fetched need name=${name}`);
-    return this.http.get<Need>(`/api/needs/${encodeURIComponent(name)}`);
+  /** Temporary: fetch by id via filter until GET /api/needs/{id} exists. */
+  get(id: string): Observable<Need> 
+  {
+    if (!id) return throwError(() => new Error('Invalid id'));
+    // First try the direct resource URL
+    return this.http.get<Need>(`${this.baseUrl}/${encodeURIComponent(id)}`).pipe(
+      catchError(() => {
+        // Fallback: query list/search and find by id or name (legacy data)
+        return this.http.get<Need[]>(this.baseUrl, { params: new HttpParams().set('search', id) }).pipe(
+          map(list => {
+            const hit = (list ?? []).find(n => n.id === id || n.name === id);
+            if (!hit) throw new Error('Need not found');
+            return hit;
+          })
+        );
+      })
+    );
   }
 
-  search(term: string): Observable<Need[]> {
-    if (!term.trim()) return this.list();
-    this.log(`search needs q=${term}`);
-    return this.http.get<Need[]>(`/api/needs/search?q=${encodeURIComponent(term)}`);
+  create(body: Need): Observable<Need> 
+  {
+    return this.http.post<Need>(this.baseUrl, body);
   }
 
-  create(need: Need): Observable<Need> {
-    return this.http.post<Need>('/api/needs', need, { headers: this.auth.headersWithUser() });
+  search(query: string): Observable<Need[]> {
+    if (!query?.trim()) return of([]);
+    return this.list({ search: query.trim() });
   }
 
-  update(name: string, need: Need): Observable<Need> {
-    return this.http.put<Need>(`/api/needs/${encodeURIComponent(name)}`, need, { headers: this.auth.headersWithUser() });
+  update(id: string, body: Need): Observable<Need> 
+  {
+    return this.http.put<Need>(`${this.baseUrl}/${encodeURIComponent(id)}`, body);
   }
 
-  remove(name: string): Observable<void> {
-    return this.http.delete<void>(`/api/needs/${encodeURIComponent(name)}`, { headers: this.auth.headersWithUser() });
+  delete(id: string): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/${encodeURIComponent(id)}`);
   }
-
-  private log(msg: string) { this.messages.add(`NeedService: ${msg}`); }
 }
+

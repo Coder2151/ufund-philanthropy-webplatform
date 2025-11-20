@@ -1,0 +1,63 @@
+.admin-nav {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 2rem;
+  border-bottom: 2px solid #ddd;
+}
+
+.admin-nav a {
+  padding: 10px 16px;
+  text-decoration: none;
+  color: #666;
+  font-weight: 500;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.admin-nav a:hover {
+  color: #333;
+}
+
+.admin-nav a.active {
+  color: #2196f3;
+  border-bottom-color: #2196f3;
+}
+
+/* Tab System */
+.admin-tabs {
+  display: flex;
+  gap: 0.5rem;
+  margin-bottom: 1.5rem;
+  border-bottom: 2px solid #ddd;
+}
+
+.admin-tabs .tab {
+  padding: 10px 20px;
+  background: none;
+  border: none;
+  color: #666;
+  font-weight: 500;
+  font-size: 1rem;
+  cursor: pointer;
+  border-bottom: 3px solid transparent;
+  transition: all 0.2s ease;
+}
+
+.admin-tabs .tab:hover {
+  color: #333;
+}
+
+.admin-tabs .tab.active {
+  color: #2196f3;
+  border-bottom-color: #2196f3;
+}
+
+.panel { display: grid; gap: 1rem; margin-top: .5rem; }
+.grid { display: grid; gap: .5rem; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+label { display: flex; flex-direction: column; gap: .25rem; font-size: .9rem; }
+.cats { display: flex; flex-wrap: wrap; gap: .5rem; border: 1px solid #ddd; padding: .5rem; }
+.chip { display: inline-flex; align-items: center; gap: .25rem; padding: .125rem .5rem; border-radius: 999px; border: 1px solid #ccc; }
+.actions { display: flex; gap: .5rem; align-items: center; }
+.ok { color: #2e7d32; }
+.err { color: #b00020; }
+

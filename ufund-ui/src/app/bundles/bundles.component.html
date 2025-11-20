@@ -1,0 +1,32 @@
+<h2>Bundles</h2>
+
+<section *ngIf="loading()">
+  <div>⏳ Loading bundles...</div>
+</section>
+
+<section *ngIf="error()" class="error">
+  <div>❌ {{ error() }}</div>
+</section>
+
+<section *ngIf="empty()" class="empty">
+  <div>📦 No bundles available right now.</div>
+</section>
+
+<div class="toast" *ngIf="toast()">{{ toast() }}</div>
+
+<ul class="cards" *ngIf="bundles().length > 0">
+  <li *ngFor="let b of bundles()" class="card">
+    <div class="head">
+      <h3>{{ b.name }}</h3>
+      <span class="price">💰 {{ b.price | currency:'USD':'symbol':'1.2-2' }}</span>
+    </div>
+    <p class="desc">{{ b.description }}</p>
+    <div class="contents" *ngIf="b.contents && (b.contents | keyvalue).length > 0">
+      <strong>📋 Includes:</strong>
+      <span *ngFor="let e of (b.contents | keyvalue)">{{ e.key }} × {{ e.value }}</span>
+    </div>
+    <div class="actions">
+      <button type="button" (click)="add(b)">➕ Add to Basket</button>
+    </div>
+  </li>
+</ul>

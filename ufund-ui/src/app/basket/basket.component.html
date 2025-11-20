@@ -1,23 +1,44 @@
-<h2>Basket</h2>
-<div *ngIf="auth.isHelper(); else nope">
-  <label>Add need:
-    <select #nsel>
-      <option *ngFor="let n of names" [value]="n">{{n}}</option>
-    </select>
-  </label>
-  <button (click)="add(nsel.value)">Add</button>
+<div class="basket-container">
+  <h2>Shopping Basket</h2>
+  
+  <div *ngIf="!items().length" class="empty-basket">
+    <p>Your basket is empty.</p>
+  </div>
 
-  <ul>
-    <li *ngFor="let it of basket?.items">
-      {{it.name}} — qty: {{it.quantity}}
-      <button (click)="remove(it.name, 1)">-1</button>
-      <button (click)="remove(it.name)">Remove all</button>
-    </li>
-  </ul>
+  <div *ngIf="items().length" class="basket-content">
+    <table class="basket-table">
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Unit Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr *ngFor="let it of aggregatedItems(); let i = index" class="basket-row">
+          <td class="item-name">{{ it.name || it.id }}</td>
+          <td class="unit-price">{{ it.price ? (it.price | currency:'USD':'symbol':'1.2-2') : '-' }}</td>
+          <td class="quantity">{{ it.quantity || 1 }}</td>
+          <td class="line-total">{{ (it.price || 0) * (it.quantity || 1) | currency:'USD':'symbol':'1.2-2' }}</td>
+          <td class="action"><button type="button" class="remove-btn" (click)="remove(i)">Remove</button></td>
+        </tr>
+      </tbody>
+    </table>
 
-  <button (click)="checkout()">Checkout</button>
-  <p>{{msg}}</p>
+    <div class="basket-summary">
+      <div class="total-row">
+        <span class="total-label">Basket Total:</span>
+        <span class="total-amount">{{ getBasketTotal() | currency:'USD':'symbol':'1.2-2' }}</span>
+      </div>
+    </div>
+
+    <div class="basket-actions">
+      <button type="button" class="checkout-btn" (click)="checkout()">Proceed to Checkout</button>
+      <button type="button" class="clear-btn" (click)="clear()">Clear Basket</button>
+    </div>
+  </div>
+
+  <p *ngIf="message()" class="message">{{ message() }}</p>
 </div>
-<ng-template #nope>
-  <p>Helper only.</p>
-</ng-template>

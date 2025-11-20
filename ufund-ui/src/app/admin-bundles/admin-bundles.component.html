@@ -1,0 +1,141 @@
+<div class="admin-bundles">
+  <h2>📦 Available Bundles</h2>
+
+  <!-- Mode: List (only if not createOnly) -->
+  <section *ngIf="mode() === 'list' && !createOnly" class="bundle-list">
+    <div class="header" *ngIf="!viewOnly">
+      <button type="button" class="btn-primary" (click)="startCreate()">➕ Create New Bundle</button>
+    </div>
+
+    <div class="search-bar" *ngIf="bundles().length > 0">
+      <input 
+        type="text" 
+        [ngModel]="search()" 
+        (ngModelChange)="search.set($event)"
+        placeholder="Search bundles..." 
+        class="search-input"
+      />
+    </div>
+
+    <section *ngIf="loading()" class="loading">
+      <div>⏳ Loading bundles...</div>
+    </section>
+
+    <section *ngIf="error()" class="error">
+      <div>❌ {{ error() }}</div>
+    </section>
+
+    <section *ngIf="empty()" class="empty">
+      <div>📭 No bundles yet. Create one to get started!</div>
+    </section>
+
+    <ul class="bundle-cards" *ngIf="filtered().length > 0">
+      <li *ngFor="let b of filtered()" class="bundle-card">
+        <div class="bundle-header">
+          <h3>{{ b.name }}</h3>
+          <span class="price">💰 {{ b.price | currency:'USD':'symbol':'1.2-2' }}</span>
+        </div>
+        <p class="description">{{ b.description }}</p>
+        <div class="bundle-contents" *ngIf="b.contents && (b.contents | keyvalue).length > 0">
+          <strong>📋 Contents:</strong>
+          <span *ngFor="let item of (b.contents | keyvalue)" class="content-item">
+            {{ item.key }} × {{ item.value }}
+          </span>
+        </div>
+        <div class="actions">
+          <button type="button" class="btn-edit" (click)="startEdit(b)">✏️ Edit</button>
+          <button type="button" class="btn-delete" (click)="delete(b.id)">🗑️ Delete</button>
+        </div>
+      </li>
+    </ul>
+  </section>
+
+  <!-- Mode: Create/Edit Form -->
+  <section *ngIf="mode() === 'create' || mode() === 'edit'" class="form-section">
+    <h3>{{ mode() === 'create' ? '➕ Create New Bundle' : '✏️ Edit Bundle' }}</h3>
+
+    <div *ngIf="error()" class="error">{{ error() }}</div>
+
+    <form (ngSubmit)="save()">
+      <div class="form-group">
+        <label for="name">Bundle Name *</label>
+        <input
+          id="name"
+          type="text"
+          [(ngModel)]="form().name"
+          name="name"
+          placeholder="e.g., Winter Care Package"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label for="description">Description *</label>
+        <textarea
+          id="description"
+          [(ngModel)]="form().description"
+          name="description"
+          placeholder="Describe what's in this bundle"
+          rows="3"
+          required
+        ></textarea>
+      </div>
+
+      <div class="form-group">
+        <label for="price">Price (USD) *</label>
+        <input
+          id="price"
+          type="number"
+          [(ngModel)]="form().price"
+          name="price"
+          min="0"
+          step="0.01"
+          placeholder="0.00"
+          required
+        />
+      </div>
+
+      <div class="form-group">
+        <label>Bundle Contents *</label>
+        <div class="contents-list">
+          <div *ngIf="needs().length === 0" class="no-needs">
+            No needs available. Create needs first.
+          </div>
+          <div *ngFor="let need of needs()" class="content-row">
+            <div class="checkbox-wrapper">
+              <input
+                type="checkbox"
+                [id]="'need-' + need.id"
+                [checked]="isContentChecked(need.name)"
+                (change)="toggleContentItem(need.name, $any($event.target).checked)"
+              />
+              <label [for]="'need-' + need.id" class="need-label">{{ need.name }}</label>
+            </div>
+            <div *ngIf="isContentChecked(need.name)" class="qty-wrapper">
+              <label [for]="'qty-' + need.id" class="qty-label">Qty:</label>
+              <input
+                [id]="'qty-' + need.id"
+                type="number"
+                [(ngModel)]="form().contents![need.name]"
+                name="qty-{{ need.id }}"
+                min="1"
+                placeholder="0"
+                class="qty-input"
+              />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button type="submit" class="btn-primary">
+          {{ mode() === 'create' ? 'Create Bundle' : 'Update Bundle' }}
+        </button>
+        <button type="button" class="btn-secondary" (click)="cancel()">Cancel</button>
+      </div>
+    </form>
+  </section>
+
+  <!-- Toast notification -->
+  <div class="toast" *ngIf="toast()">{{ toast() }}</div>
+</div>

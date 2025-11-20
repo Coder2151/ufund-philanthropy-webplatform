@@ -1,131 +1,163 @@
 package cupboard.service;
 
-import java.io.IOException;
-import java.util.*;
-import java.util.stream.Collectors;
-
+import cupboard.model.Need;
+import cupboard.model.Priority;
+import cupboard.persistence.NeedFileDAO;
 import org.springframework.stereotype.Service;
 
-import cupboard.model.Need;
-import cupboard.persistence.NeedFileDAO;
+import java.io.IOException;
+import java.time.LocalDate;
+import java.time.format.DateTimeParseException;
+import java.util.List;
 
 /**
- * Service providing in-memory management of {@link Need} entities.
+ * Business logic for Need entities.
  *
- * <p>This implementation keeps a map of needs keyed by name, and uses
- * {@link NeedFileDAO} to load existing data at startup and save data
- * after each mutation.</p>
+ * <p>v1.1 — validation for priority/date, filter/sort composition.</p>
  *
- * <p>Public API supports simple CRUD and case-insensitive search.</p>
- *
- * @author Aarush Shetty
- * @version 1.0
+ * @author Aarush Shetty Updated by Alan Wheeler
+ * @version 1.1
  */
 @Service
 public class NeedService {
 
-    private final NeedFileDAO needDAO;
-    private final Map<String, Need> needs = new HashMap<>();
+    private static final String SORT_PRIORITY = "priorityDesc";
+    private static final String SORT_NEEDED_BY = "neededByAsc";
 
-    /**
-     * Creates a new service and preloads needs from disk.
-     *
-     * @param needDAO file DAO for persistence
-     */
-    public NeedService(NeedFileDAO needDAO) {
-        this.needDAO = needDAO;
+    private final NeedFileDAO dao;
+
+    public NeedService(NeedFileDAO dao) {
+        this.dao = dao;
+    }
+
+    /* ---------------- Legacy-compatible API used by older tests/controllers ---------------- */
+
+    public Need getNeed(String id) {
+        if (id == null) return null;
         try {
-            for (Need n : needDAO.loadAll()) {
-                needs.put(n.getName(), n);
+            for (Need n : dao.findAll()) {
+                if (id.equals(n.getId()) || id.equals(n.getName())) return n;
             }
-        } catch (IOException ignored) {
-            // If file is missing or unreadable, start with an empty store.
-        }
-    }
-
-    /**
-     * Creates a new need. If a need with the same name exists, it is replaced.
-     *
-     * @param need need to create
-     * @return the saved need
-     */
-    public synchronized Need createNeed(Need need) {
-        needs.put(need.getName(), need);
-        persist();
-        return need;
-    }
-
-    /**
-     * Retrieves a need by name.
-     *
-     * @param name unique need name
-     * @return the need, or {@code null} if not found
-     */
-    public synchronized Need getNeed(String name) {
-        return needs.get(name);
-    }
-
-    /**
-     * Finds needs whose names contain the given query (case-insensitive).
-     *
-     * @param partialName substring to search for
-     * @return list of matching needs; empty if none found
-     */
-    public synchronized List<Need> searchNeeds(String partialName) {
-        String q = partialName == null ? "" : partialName.toLowerCase();
-        return needs.values().stream()
-                .filter(n -> n.getName() != null && n.getName().toLowerCase().contains(q))
-                .sorted(Comparator.comparing(Need::getName))
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * Returns all needs in name order.
-     *
-     * @return list of needs
-     */
-    public synchronized List<Need> listAll() {
-        return needs.values().stream()
-                .sorted(Comparator.comparing(Need::getName))
-                .collect(Collectors.toList());
-    }
-
-    /**
-     * Updates an existing need by name.
-     *
-     * @param name    name of the need to update
-     * @param updated replacement data
-     * @return the updated need, or {@code null} if the target did not exist
-     */
-    public synchronized Need updateNeed(String name, Need updated) {
-        if (!needs.containsKey(name)) {
             return null;
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
         }
-        needs.put(name, updated);
-        persist();
-        return updated;
     }
 
-    /**
-     * Deletes a need by name.
-     *
-     * @param name unique need name
-     * @return {@code true} if a need was removed; {@code false} otherwise
-     */
-    public synchronized boolean deleteNeed(String name) {
-        boolean removed = needs.remove(name) != null;
-        if (removed) {
-            persist();
-        }
-        return removed;
-    }
-
-    /** Saves the current in-memory needs to disk, ignoring I/O errors for MVP. */
-    private void persist() {
+    public List<Need> listAll() {
         try {
-            needDAO.saveAll(new ArrayList<>(needs.values()));
-        } catch (IOException ignored) {
-            // In the MVP we do not fail the request on persistence errors.
+            return dao.findAll();
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public List<Need> searchNeeds(String term) {
+        try {
+            return dao.filterAndSort(term, null, null);
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    public Need createNeed(Need body) {
+        return create(body);
+    }
+
+    public Need updateNeed(String id, Need body) {
+        return update(id, body);
+    }
+
+    public boolean deleteNeed(String id) {
+        try {
+            List<Need> all = dao.findAll();
+            boolean removed = all.removeIf(n -> id.equals(n.getId()) || id.equals(n.getName()));
+            if (removed) dao.saveAll(all);
+            return removed;
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    /** Find all needs with filter/sort controls. */
+    public List<Need> list(String search, List<String> categories, String sort) 
+    {
+        String srt = (sort == null || sort.isBlank()) ? SORT_PRIORITY : sort.trim();
+        if (!SORT_PRIORITY.equalsIgnoreCase(srt) && !SORT_NEEDED_BY.equalsIgnoreCase(srt)) 
+        {
+            srt = SORT_PRIORITY;
+        }
+        try {
+            return dao.filterAndSort(search, categories, srt);
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    /** Create a need (basic validation). */
+    public Need create(Need body) 
+    {
+        normalize(body);
+        try {
+            List<Need> all = dao.findAll();
+            all.add(body);
+            dao.saveAll(all);
+            return body;
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    /** Update a need by id (simple replace semantics). */
+    public Need update(String id, Need body) 
+    {
+        normalize(body);
+        try {
+            List<Need> all = dao.findAll();
+            boolean replaced = false;
+            for (int i = 0; i < all.size(); i++) 
+            {
+                if (id.equals(all.get(i).getId())) 
+                {
+                    all.set(i, body);
+                    replaced = true;
+                    break;
+                }
+            }
+            if (!replaced) 
+            {
+                all.add(body); // upsert for simplicity
+            }
+            dao.saveAll(all);
+            return body;
+        } catch (IOException ex) {
+            throw new RuntimeException(ex);
+        }
+    }
+
+    private void normalize(Need n) 
+    {
+        // Priority default
+        n.setPriority(n.getPriority() == null ? Priority.MEDIUM : n.getPriority());
+
+        // Date validation (ISO yyyy-MM-dd) — allow null/blank
+        String nb = n.getNeededBy();
+        if (nb != null && !nb.isBlank()) 
+        {
+            try 
+            {
+                LocalDate.parse(nb.trim());
+            }
+             catch (DateTimeParseException ex) 
+            {
+                n.setNeededBy(null);
+            }
+        }
+
+        // Categories null-safety is handled in Need#setCategories
+        if (n.getCategories() == null) 
+        {
+            n.setCategories(List.of());
         }
     }
 }
