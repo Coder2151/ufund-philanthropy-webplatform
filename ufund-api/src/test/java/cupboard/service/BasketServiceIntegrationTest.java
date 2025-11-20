@@ -9,7 +9,6 @@ import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -22,24 +21,26 @@ class BasketServiceIntegrationTest {
     private BasketFileDAO dao;
     private NeedService needService;
     private BasketService service;
-    private final String TEST_PATH = "target/test-data/baskets-integration.json";
+    private final String testPath = "target/test-data/baskets-integration.json";
 
     @BeforeEach
     void setUp() {
         // Use real DAO but mock NeedService since we're testing persistence
         // Ensure the integration test data file starts clean to avoid interference
         try {
-            Path p = Path.of(TEST_PATH);
+            Path p = Path.of(testPath);
             if (Files.exists(p)) Files.delete(p);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            // Safely ignore file deletion errors
+        }
 
-        dao = new BasketFileDAO(new ObjectMapper(), TEST_PATH);
+        dao = new BasketFileDAO(new ObjectMapper(), testPath);
         needService = Mockito.mock(NeedService.class);
         service = new BasketService(dao, needService);
     }
 
     @Test
-    void persistence_surviveServiceRecreation() throws IOException {
+    void persistence_surviveServiceRecreation() {
         // Add an item to a basket
         Need n = new Need("water", 1.0, 5, "Food");
         when(needService.getNeed("water")).thenReturn(n);
@@ -57,7 +58,7 @@ class BasketServiceIntegrationTest {
     }
 
     @Test
-    void checkout_persistsEmptyBasket() throws IOException {
+    void checkout_persistsEmptyBasket() {
         // Setup basket with items
         Need n = new Need("water", 1.0, 5, "Food");
         when(needService.getNeed("water")).thenReturn(n);

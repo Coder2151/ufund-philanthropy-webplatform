@@ -111,7 +111,19 @@ When a user logs out and logs back in, they will see updates made by previous us
 File I/O replaces database usage for this semester to maintain simplicity.
 
 ### Enhancements
-> _**[Sprint 4]** Describe what enhancements you have implemented for the project._
+> Sprint 4 Enhancements For the final sprint, the team focused on enriching the domain model to drive user engagement and allow for more complex funding scenarios.
+
+Need Prioritization & Deadlines:
+
+Feature: We extended the Need entity to include a needByDate (deadline) and a priority level (Low, Medium, High).
+
+Impact: This allows the "Search" functionality to filter and sort needs by urgency. Helpers can now identify and fund "High Priority" items or items expiring soon, increasing the likelihood of urgent needs being met.
+
+Need Bundles:
+
+Feature: We introduced the concept of "Bundles," allowing multiple related needs to be grouped together as a single funding unit.
+
+Impact: This improves the Helper experience by allowing them to fund a comprehensive goal (e.g., a "Back to School Bundle" containing a backpack, pencils, and notebooks) with a single click, rather than searching for individual items.
 
 
 ## Application Domain
@@ -268,10 +280,14 @@ Sprint 2 — additional OO design principles considered
 These principles are reflected in the code structure: constructor-based DI in controllers and services, small focused DAO classes (`NeedFileDAO`, `BasketFileDAO`), and services (`NeedService`, `BasketService`) containing the business rules.
 
 ## Static Code Analysis/Future Design Improvements
-> _**[Sprint 4]** With the results from the Static Code Analysis exercise, 
-> **Identify 3-4** areas within your code that have been flagged by the Static Code 
-> Analysis Tool (SonarQube) and provide your analysis and recommendations.  
-> Include any relevant screenshot(s) with each area._
+![Static Code Analysis](image.png)
+![Before and After of code alterations of static code issues Image 1](image-1.png)
+![Before and After of code alterations of static code issues Image 2](image-2.png)
+![Before and After of code alterations of static code issues Image 3](image-3.png)
+1. Naming Conventions (Java): Instance variables in test classes (e.g., TEST_PATH) were named using UPPER_SNAKE_CASE, which is reserved for static final constants, instead of the standard camelCase.
+2. Unused Exceptions (Java): Several test methods declared throws IOException in their signature, but the exception was never actually thrown by the code within the method body.
+3. Empty Code Blocks (Java): catch blocks in test setup methods were left completely empty, which is considered a "code smell" as it silently swallows errors without explanation.
+4. Accessibility (HTML/Angular): Interactive list items in the UI had mouse click handlers but lacked keyboard support (tabindex, keydown events, and AR)
 
 > _**[Sprint 4]** Discuss **future** refactoring and other design improvements your team would explore if the team had additional time._
 

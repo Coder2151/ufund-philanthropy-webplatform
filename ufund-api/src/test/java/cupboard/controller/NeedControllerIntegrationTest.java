@@ -8,7 +8,6 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 
-import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 
@@ -17,20 +16,22 @@ import static org.junit.jupiter.api.Assertions.*;
 @Tag("Integration")
 class NeedControllerIntegrationTest {
 
-    private final String TEST_PATH = "target/test-data/needs-controller-integration.json";
+    private final String testPath = "target/test-data/needs-controller-integration.json";
 
     @BeforeEach
     void setUp() {
         try {
-            Path p = Path.of(TEST_PATH);
+            Path p = Path.of(testPath);
             if (Files.exists(p)) Files.delete(p);
-        } catch (Exception ignored) {}
+        } catch (Exception ignored) {
+            // Safely ignore file deletion errors
+        }
     }
 
     @Test
-    void create_updatesPersistence() throws IOException {
+    void create_updatesPersistence() {
         ObjectMapper mapper = new ObjectMapper();
-        NeedFileDAO dao = new NeedFileDAO(mapper, TEST_PATH);
+        NeedFileDAO dao = new NeedFileDAO(mapper, testPath);
         NeedService service = new NeedService(dao);
         NeedController controller = new NeedController(service);
 
@@ -39,16 +40,16 @@ class NeedControllerIntegrationTest {
         assertEquals(200, resp.getStatusCode().value());
 
         // recreate service to simulate restart/read-from-disk
-        NeedService newService = new NeedService(new NeedFileDAO(mapper, TEST_PATH));
+        NeedService newService = new NeedService(new NeedFileDAO(mapper, testPath));
         Need fetched = newService.getNeed("blanket");
         assertNotNull(fetched);
         assertEquals("blanket", fetched.getName());
     }
 
     @Test
-    void update_updatesPersistence() throws IOException {
+    void update_updatesPersistence() {
         ObjectMapper mapper = new ObjectMapper();
-        NeedFileDAO dao = new NeedFileDAO(mapper, TEST_PATH);
+        NeedFileDAO dao = new NeedFileDAO(mapper, testPath);
         NeedService service = new NeedService(dao);
         NeedController controller = new NeedController(service);
 
@@ -61,7 +62,7 @@ class NeedControllerIntegrationTest {
         var resp = controller.update("admin", "socks", updated);
         assertEquals(200, resp.getStatusCode().value());
 
-        NeedService newService = new NeedService(new NeedFileDAO(mapper, TEST_PATH));
+        NeedService newService = new NeedService(new NeedFileDAO(mapper, testPath));
         Need fetched = newService.getNeed("socks");
         assertNotNull(fetched);
         assertEquals(4.5, fetched.getCost());
@@ -69,9 +70,9 @@ class NeedControllerIntegrationTest {
     }
 
     @Test
-    void delete_removesFromPersistence() throws IOException {
+    void delete_removesFromPersistence() {
         ObjectMapper mapper = new ObjectMapper();
-        NeedFileDAO dao = new NeedFileDAO(mapper, TEST_PATH);
+        NeedFileDAO dao = new NeedFileDAO(mapper, testPath);
         NeedService service = new NeedService(dao);
         NeedController controller = new NeedController(service);
 
@@ -82,7 +83,7 @@ class NeedControllerIntegrationTest {
         var resp = controller.delete("admin", "to-remove");
         assertEquals(200, resp.getStatusCode().value());
 
-        NeedService newService = new NeedService(new NeedFileDAO(mapper, TEST_PATH));
+        NeedService newService = new NeedService(new NeedFileDAO(mapper, testPath));
         assertNull(newService.getNeed("to-remove"));
     }
 }
