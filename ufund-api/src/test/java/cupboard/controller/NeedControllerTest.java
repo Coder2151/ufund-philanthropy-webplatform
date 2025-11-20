@@ -89,32 +89,44 @@ class NeedControllerTest {
     @Test
     void search_returnsFilteredResults() {
         // Setup
-    Need n1 = new Need("blanket", 12.5, 2, "Clothing");
-    when(service.searchNeeds("blank")).thenReturn(List.of(n1));
+        Need n1 = new Need("blanket", 12.5, 2, "Clothing");
+        when(service.list("blank", null, null)).thenReturn(List.of(n1));
 
         // Invoke
-        var response = controller.search("blank");
+        var response = controller.list("blank", null, null);
 
         // Analyze
-        assertEquals(200, response.getStatusCode().value());
-        assertEquals(1, response.getBody().size());
-        assertEquals("blanket", response.getBody().get(0).getName());
-        verify(service).searchNeeds("blank");
+        assertEquals(1, response.size());
+        assertEquals("blanket", response.get(0).getName());
+        verify(service).list("blank", null, null);
+    }
+
+    @Test
+    void list_withCategoriesAndSort() {
+        // Setup
+        Need n1 = new Need("blanket", 12.5, 2, "Clothing");
+        when(service.list(null, List.of("Clothing"), "neededByAsc")).thenReturn(List.of(n1));
+
+        // Invoke
+        var response = controller.list(null, "Clothing", "neededByAsc");
+
+        // Analyze
+        assertEquals(1, response.size());
+        verify(service).list(null, List.of("Clothing"), "neededByAsc");
     }
 
     @Test
     void update_happyPath_returnsUpdated() {
         // Setup
         Need updated = new Need("blanket", 10.0, 5, "Clothing");
-        when(service.updateNeed(eq("blanket"), any(Need.class))).thenReturn(updated);
+        when(service.update("blanket", updated)).thenReturn(updated);
 
         // Invoke
-        var response = controller.update("admin", "blanket", updated);
+        var response = controller.update("blanket", updated);
 
         // Analyze
-    assertEquals(200, response.getStatusCode().value());
-        assertEquals(updated, response.getBody());
-        verify(service).updateNeed("blanket", updated);
+        assertEquals(updated, response);
+        verify(service).update("blanket", updated);
     }
 
     @Test
@@ -123,10 +135,10 @@ class NeedControllerTest {
         when(service.deleteNeed("blanket")).thenReturn(true);
 
         // Invoke
-        var response = controller.delete("admin", "blanket");
+        var response = controller.delete("blanket");
 
         // Analyze
-    assertEquals(200, response.getStatusCode().value());
+        assertEquals(200, response.getStatusCode().value());
         verify(service).deleteNeed("blanket");
     }
 
@@ -136,40 +148,99 @@ class NeedControllerTest {
         when(service.deleteNeed("nope")).thenReturn(false);
 
         // Invoke
-        var response = controller.delete("admin", "nope");
+        var response = controller.delete("nope");
 
         // Analyze
-    assertEquals(404, response.getStatusCode().value());
+        assertEquals(404, response.getStatusCode().value());
         verify(service).deleteNeed("nope");
     }
 
     @Test
-    void create_nonAdmin_returnsForbidden() {
-        Need need = new Need("blanket", 12.5, 2, "Clothing");
-        when(service.createNeed(ArgumentMatchers.any(Need.class))).thenReturn(need);
+    void delete_exception_returns500() {
+        // Setup
+        when(service.deleteNeed("error")).thenThrow(new RuntimeException("DB Error"));
 
-        var response = controller.create("bob", need);
-        assertEquals(403, response.getStatusCode().value());
-        verify(service, times(0)).createNeed(any());
+        // Invoke
+        var response = controller.delete("error");
+
+        // Analyze
+        assertEquals(500, response.getStatusCode().value());
     }
 
     @Test
-    void update_nonAdmin_returnsForbidden() {
-        Need updated = new Need("blanket", 10.0, 5, "Clothing");
-        when(service.updateNeed(eq("blanket"), any(Need.class))).thenReturn(updated);
+    void getById_returnsOkWhenFound() {
+        // Setup
+        Need n = new Need("blanket", 12.5, 2, "Clothing");
+        when(service.getNeed("1")).thenReturn(n);
 
-        var response = controller.update("alice", "blanket", updated);
-        assertEquals(403, response.getStatusCode().value());
-        verify(service, times(0)).updateNeed(anyString(), any());
+        // Invoke
+        var response = controller.getById("1");
+
+        // Analyze
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(n, response.getBody());
     }
 
     @Test
-    void delete_nonAdmin_returnsForbidden() {
-        when(service.deleteNeed("blanket")).thenReturn(true);
+    void getById_returnsNotFoundWhenMissing() {
+        // Setup
+        when(service.getNeed("1")).thenReturn(null);
 
-        var response = controller.delete("charlie", "blanket");
-        assertEquals(403, response.getStatusCode().value());
-        verify(service, times(0)).deleteNeed(anyString());
+        // Invoke
+        var response = controller.getById("1");
+
+        // Analyze
+        assertEquals(404, response.getStatusCode().value());
     }
 
+    @Test
+    void getById_exception_returns500() {
+        // Setup
+        when(service.getNeed("error")).thenThrow(new RuntimeException("DB Error"));
+
+        // Invoke
+        var response = controller.getById("error");
+
+        // Analyze
+        assertEquals(500, response.getStatusCode().value());
+    }
+
+    @Test
+    void legacyCreate_admin_returnsOk() {
+        // Setup
+        Need n = new Need("blanket", 12.5, 2, "Clothing");
+        when(service.createNeed(any())).thenReturn(n);
+
+        // Invoke
+        var response = controller.create("admin", n);
+
+        // Analyze
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(n, response.getBody());
+    }
+
+    @Test
+    void legacyCreate_nonAdmin_returnsForbidden() {
+        // Invoke
+        var response = controller.create("user", new Need());
+
+        // Analyze
+        assertEquals(403, response.getStatusCode().value());
+    }
+
+    @Test
+    void list_parsesCategories() {
+        when(service.list(any(), any(), any())).thenReturn(List.of());
+        
+        controller.list(null, " a , b ,  ", null);
+        
+        verify(service).list(null, List.of("a", "b"), null);
+    }
+
+    @Test
+    void list_emptyCategories_returnsAll() {
+        when(service.list(any(), isNull(), any())).thenReturn(List.of());
+        controller.list(null, "", null);
+        verify(service).list(null, null, null);
+    }
 }

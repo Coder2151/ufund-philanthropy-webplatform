@@ -65,7 +65,7 @@ export class NeedsComponent implements OnInit {
   }
 
   addToBasket(need: Need): void {
-    const qty = this.getQuantityForNeed(need.id) || 1;
+    const qty = this.getQuantityForNeed(need.id);
     if (qty <= 0) {
       this.message.set(`❌ Please enter a quantity greater than 0`);
       // Auto-clear message after 4 seconds
@@ -89,7 +89,8 @@ export class NeedsComponent implements OnInit {
   }
 
   getQuantityForNeed(needId: string): number {
-    return this.needQuantities()[needId] || 1;
+    const val = this.needQuantities()[needId];
+    return val !== undefined ? val : 1;
   }
 
   setQuantityForNeed(needId: string, qty: number): void {

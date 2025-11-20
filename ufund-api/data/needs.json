@@ -1,1 +1,57 @@
-[{"id":"4","name":"Hygiene Kits","type":"Hygiene","price":12.99,"quantity":30,"categories":["Hygiene"],"priority":"CRITICAL","neededBy":"2025-11-25","description":"Toiletries and hygiene supplies including toothbrush, soap, and shampoo","cost":12.99},{"id":"14","name":"First Aid Kits","type":"Medical","price":18.5,"quantity":25,"categories":["Medical","Health"],"priority":"HIGH","neededBy":"2025-11-28","description":"Complete first aid kits for emergencies","cost":18.5},{"id":"15","name":"Water Bottles","type":"Accessories","price":6.99,"quantity":40,"categories":["Accessories"],"priority":"MEDIUM","neededBy":"2025-12-01","description":"Reusable water bottles to stay hydrated","cost":6.99}]
+[
+  {
+    "id": "1",
+    "name": "Winter Coat",
+    "type": "Clothing",
+    "price": 50.0,
+    "quantity": 10,
+    "categories": ["Clothing", "Winter"],
+    "priority": "HIGH",
+    "neededBy": "2025-12-01",
+    "description": "Warm winter coat for adults."
+  },
+  {
+    "id": "2",
+    "name": "Backpack",
+    "type": "School Supplies",
+    "price": 25.0,
+    "quantity": 20,
+    "categories": ["School", "Kids"],
+    "priority": "MEDIUM",
+    "neededBy": "2025-09-01",
+    "description": "Durable backpack for students."
+  },
+  {
+    "id": "3",
+    "name": "Canned Soup",
+    "type": "Food",
+    "price": 2.5,
+    "quantity": 100,
+    "categories": ["Food", "Pantry"],
+    "priority": "CRITICAL",
+    "neededBy": "2025-11-30",
+    "description": "Assorted canned soups."
+  },
+  {
+    "id": "4",
+    "name": "Notebook",
+    "type": "School Supplies",
+    "price": 3.0,
+    "quantity": 50,
+    "categories": ["School", "Stationery"],
+    "priority": "MEDIUM",
+    "neededBy": "2026-01-15",
+    "description": "Spiral bound notebook."
+  },
+  {
+    "id": "5",
+    "name": "Warm Gloves",
+    "type": "Clothing",
+    "price": 15.0,
+    "quantity": 30,
+    "categories": ["Clothing", "Winter"],
+    "priority": "HIGH",
+    "neededBy": "2025-12-05",
+    "description": "Insulated gloves."
+  }
+]

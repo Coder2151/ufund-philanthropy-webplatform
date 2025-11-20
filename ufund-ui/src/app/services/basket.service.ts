@@ -20,9 +20,9 @@ export class BasketService {
   constructor(private http: HttpClient, private auth: AuthService) {}
 
   view(): Observable<{ items: BasketItem[] }> {
-    const obs = this.http.get<{ items: BasketItem[] }>(this.baseUrl, { headers: this.auth.headersWithUser() });
-    obs.subscribe(res => this.state.next({ items: res.items ?? [] }));
-    return obs;
+    return this.http.get<{ items: BasketItem[] }>(this.baseUrl, { headers: this.auth.headersWithUser() }).pipe(
+      tap(res => this.state.next({ items: res.items ?? [] }))
+    );
   }
 
   // add returns the updated enriched basket so callers can refresh UI

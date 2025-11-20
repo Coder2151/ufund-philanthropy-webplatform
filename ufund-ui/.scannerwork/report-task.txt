@@ -2,5 +2,5 @@ projectKey=Genie
 serverUrl=http://localhost:9000
 serverVersion=25.10.0.114319
 dashboardUrl=http://localhost:9000/dashboard?id=Genie
-ceTaskId=7e42d529-aee4-41f4-8b4d-dcf7410c7316
-ceTaskUrl=http://localhost:9000/api/ce/task?id=7e42d529-aee4-41f4-8b4d-dcf7410c7316
+ceTaskId=aff9da2a-f609-40f3-8d2d-583d03b46a22
+ceTaskUrl=http://localhost:9000/api/ce/task?id=aff9da2a-f609-40f3-8d2d-583d03b46a22

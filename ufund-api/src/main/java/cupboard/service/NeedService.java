@@ -98,6 +98,7 @@ public class NeedService {
     public Need create(Need body) 
     {
         normalize(body);
+        validate(body);
         try {
             List<Need> all = dao.findAll();
             all.add(body);
@@ -112,6 +113,7 @@ public class NeedService {
     public Need update(String id, Need body) 
     {
         normalize(body);
+        validate(body);
         try {
             List<Need> all = dao.findAll();
             boolean replaced = false;
@@ -132,6 +134,18 @@ public class NeedService {
             return body;
         } catch (IOException ex) {
             throw new RuntimeException(ex);
+        }
+    }
+
+    private void validate(Need n) {
+        if (n.getName() == null || n.getName().isBlank()) {
+            throw new IllegalArgumentException("Need name is required");
+        }
+        if (n.getCost() < 0) {
+            throw new IllegalArgumentException("Need cost cannot be negative");
+        }
+        if (n.getQuantity() < 0) {
+            throw new IllegalArgumentException("Need quantity cannot be negative");
         }
     }
 

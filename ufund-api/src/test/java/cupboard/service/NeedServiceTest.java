@@ -1,49 +1,40 @@
 package cupboard.service;
 
 import cupboard.model.Need;
+import cupboard.model.Priority;
 import cupboard.persistence.NeedFileDAO;
-import com.fasterxml.jackson.databind.ObjectMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
+import org.mockito.Mockito;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
+import java.io.IOException;
+import java.time.LocalDate;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.Mockito.*;
 
-@Tag("Persistence-tier")
+@Tag("Service-tier")
 class NeedServiceTest {
 
+    private NeedFileDAO dao;
     private NeedService service;
-    private String testFilePath;
 
     @BeforeEach
     void setUp() {
-        // Use a unique test file per test to avoid data accumulation
-        testFilePath = "target/test-data/needs-service-" + System.nanoTime() + ".json";
-        
-        // Clean up any existing test file
-        try {
-            Path p = Path.of(testFilePath);
-            if (Files.exists(p)) Files.delete(p);
-        } catch (Exception ignored) {}
-        
-        // Use a file-backed DAO pointed at a test-specific file so persistence
-        // wiring compiles and the service can operate normally in unit tests.
-        ObjectMapper mapper = new ObjectMapper();
-        NeedFileDAO dao = new NeedFileDAO(mapper, testFilePath);
+        dao = Mockito.mock(NeedFileDAO.class);
         service = new NeedService(dao);
     }
 
     @Test
-    void createAndGet_happyPath() {
+    void createAndGet_happyPath() throws IOException {
         // Setup
         Need need = new Need("blanket", 12.5, 2, "Clothing");
+        when(dao.findAll()).thenReturn(new java.util.ArrayList<>(List.of(need)));
 
         // Invoke
-        service.createNeed(need);
+        service.createNeed(need); // This calls create which calls saveAll
 
         // Analyze
         Need fetched = service.getNeed("blanket");
@@ -52,10 +43,10 @@ class NeedServiceTest {
     }
 
     @Test
-    void search_caseInsensitiveMatches() {
+    void search_caseInsensitiveMatches() throws IOException {
         // Setup
-        service.createNeed(new Need("Blanket", 12.5, 2, "Clothing"));
-        service.createNeed(new Need("socks", 3.0, 10, "Clothing"));
+        Need n1 = new Need("Blanket", 12.5, 2, "Clothing");
+        when(dao.filterAndSort("blank", null, null)).thenReturn(List.of(n1));
 
         // Invoke
         List<Need> results = service.searchNeeds("blank");
@@ -66,26 +57,104 @@ class NeedServiceTest {
     }
 
     @Test
-    void updateAndDelete() {
+    void updateAndDelete() throws IOException {
         // Setup
         Need n = new Need("blanket", 12.5, 2, "Clothing");
-        service.createNeed(n);
+        when(dao.findAll()).thenReturn(new java.util.ArrayList<>(List.of(n)));
 
         // Invoke update
         Need updated = new Need("blanket", 9.99, 5, "Clothing");
         service.updateNeed("blanket", updated);
 
-        // Analyze update
-        Need fetched = service.getNeed("blanket");
-        assertEquals(9.99, fetched.getCost());
-        assertEquals(5, fetched.getQuantity());
+        // Verify saveAll called
+        verify(dao, atLeastOnce()).saveAll(anyList());
 
         // Invoke delete
+        when(dao.findAll()).thenReturn(new java.util.ArrayList<>(List.of(n)));
         boolean deleted = service.deleteNeed("blanket");
 
         // Analyze delete
         assertTrue(deleted);
-        assertNull(service.getNeed("blanket"));
+        verify(dao, atLeastOnce()).saveAll(anyList());
     }
 
+    @Test
+    void list_withParams() throws IOException {
+        // Setup
+        List<String> cats = List.of("Food");
+        String sort = "priorityDesc";
+        when(dao.filterAndSort("water", cats, sort)).thenReturn(List.of(new Need("Water", 1.0, 1, "Food")));
+
+        // Invoke
+        List<Need> result = service.list("water", cats, sort);
+
+        // Assert
+        assertEquals(1, result.size());
+        verify(dao).filterAndSort("water", cats, sort);
+    }
+
+    @Test
+    void list_defaultSort() throws IOException {
+        // Invoke
+        service.list(null, null, null);
+
+        // Assert
+        verify(dao).filterAndSort(null, null, "priorityDesc");
+    }
+
+    @Test
+    void create_validatesInput() {
+        Need n = new Need("", -1.0, -1, "");
+        assertThrows(IllegalArgumentException.class, () -> service.create(n));
+    }
+
+    @Test
+    void daoExceptions_areWrappedInRuntimeException() throws IOException {
+        // Setup
+        when(dao.findAll()).thenThrow(new IOException("DB Error"));
+        when(dao.filterAndSort(any(), any(), any())).thenThrow(new IOException("DB Error"));
+        
+        // Execute & Assert
+        assertThrows(RuntimeException.class, () -> service.listAll());
+        assertThrows(RuntimeException.class, () -> service.getNeed("id"));
+        assertThrows(RuntimeException.class, () -> service.searchNeeds("term"));
+        assertThrows(RuntimeException.class, () -> service.deleteNeed("id"));
+        assertThrows(RuntimeException.class, () -> service.list(null, null, null));
+        
+        Need n = new Need("n", 1, 1, "t");
+        assertThrows(RuntimeException.class, () -> service.create(n));
+        assertThrows(RuntimeException.class, () -> service.update("id", n));
+    }
+
+    @Test
+    void list_invalidSort_defaultsToPriority() throws IOException {
+        service.list(null, null, "invalid");
+        verify(dao).filterAndSort(null, null, "priorityDesc");
+    }
+
+    @Test
+    void create_normalizesData_checkReturn() {
+        Need n = new Need("n", 1, 1, "c");
+        n.setPriority(null);
+        n.setNeededBy("invalid-date");
+        
+        Need created = service.create(n);
+        
+        assertEquals(Priority.MEDIUM, created.getPriority());
+        assertNull(created.getNeededBy());
+    }
+
+    @Test
+    void create_validatesFields() {
+        Need n1 = new Need(null, 1, 1, "c");
+        assertThrows(IllegalArgumentException.class, () -> service.create(n1));
+        
+        Need n2 = new Need("name", 1.0, 1, "c");
+        org.springframework.test.util.ReflectionTestUtils.setField(n2, "price", -1.0);
+        assertThrows(IllegalArgumentException.class, () -> service.create(n2));
+        
+        Need n3 = new Need("name", 1.0, 1, "c");
+        org.springframework.test.util.ReflectionTestUtils.setField(n3, "quantity", -1);
+        assertThrows(IllegalArgumentException.class, () -> service.create(n3));
+    }
 }

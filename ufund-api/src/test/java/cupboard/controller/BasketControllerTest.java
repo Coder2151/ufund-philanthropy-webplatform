@@ -7,6 +7,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Tag;
 import org.junit.jupiter.api.Test;
 import org.mockito.Mockito;
+import org.springframework.http.ResponseEntity;
 
 import java.util.*;
 
@@ -56,44 +57,164 @@ class BasketControllerTest {
     }
 
     @Test
-    void helper_add_remove_checkout_forwardsToService() {
-        // Setup add
-        Basket addResult = new Basket("helper1");
-        addResult.getItems().add(new BasketItem("water", 1));
-        when(service.add("helper1", "water", 1)).thenReturn(addResult);
+    void view_returnsEnrichedBasket() {
+        // Setup
+        Basket b = new Basket("helper1");
+        when(service.getEnriched("helper1")).thenReturn(b);
 
-        var respAdd = controller.add("helper1", "water", 1);
-        assertEquals(200, respAdd.getStatusCode().value());
-        assertEquals(addResult, respAdd.getBody());
-        verify(service).add("helper1", "water", 1);
+        // Invoke
+        Basket result = controller.view("helper1");
 
-        // Setup remove with qty
-        Basket afterRemove = new Basket("helper1");
-        when(service.remove("helper1", "water", 1)).thenReturn(afterRemove);
+        // Assert
+        assertEquals("helper1", result.getUsername());
+        verify(service).getEnriched("helper1");
+    }
 
-        var respRemove = controller.remove("helper1", "water", 1);
-        assertEquals(200, respRemove.getStatusCode().value());
-        verify(service).remove("helper1", "water", 1);
+    @Test
+    void addItem_returnsCreated() {
+        // Setup
+        BasketItem item = new BasketItem("need", "water");
+        item.setQuantity(1);
+        Basket b = new Basket("helper1");
+        when(service.getEnriched("helper1")).thenReturn(b);
 
-        // Setup remove entire line (qty null)
-        Basket afterRemoveAll = new Basket("helper1");
-        when(service.remove("helper1", "water", null)).thenReturn(afterRemoveAll);
+        // Invoke
+        ResponseEntity<?> response = controller.addItem(item, "helper1");
 
-        var respRemoveAll = controller.remove("helper1", "water", null);
-        assertEquals(200, respRemoveAll.getStatusCode().value());
-        verify(service).remove("helper1", "water", null);
+        // Assert
+        assertEquals(201, response.getStatusCode().value());
+        verify(service).addItem("helper1", item);
+    }
 
-        // Setup checkout
-        Map<String, Object> checkoutSummary = Map.of(
-            "success", true,
-            "total", 100.0,
-            "totalQuantity", 5,
-            "items", new ArrayList<>()
-        );
-        when(service.checkout("helper1")).thenReturn(checkoutSummary);
+    @Test
+    void addItem_invalid_returnsBadRequest() {
+        // Setup
+        BasketItem item = new BasketItem("need", "water");
+        doThrow(new IllegalArgumentException("Invalid")).when(service).addItem("helper1", item);
 
-        var respCheckout = controller.checkout("helper1");
-        assertEquals(200, respCheckout.getStatusCode().value());
-        verify(service).checkout("helper1");
+        // Invoke
+        ResponseEntity<?> response = controller.addItem(item, "helper1");
+
+        // Assert
+        assertEquals(400, response.getStatusCode().value());
+    }
+
+    @Test
+    void removeItem_returnsOk() {
+        // Setup
+        Basket b = new Basket("helper1");
+        when(service.getEnriched("helper1")).thenReturn(b);
+
+        // Invoke
+        ResponseEntity<?> response = controller.removeItem(0, "helper1");
+
+        // Assert
+        assertEquals(200, response.getStatusCode().value());
+        verify(service).removeItem("helper1", 0);
+    }
+
+    @Test
+    void removeItem_invalidIndex_returnsBadRequest() {
+        // Setup
+        doThrow(new IndexOutOfBoundsException("Invalid")).when(service).removeItem("helper1", 0);
+
+        // Invoke
+        ResponseEntity<?> response = controller.removeItem(0, "helper1");
+
+        // Assert
+        assertEquals(400, response.getStatusCode().value());
+    }
+
+    @Test
+    void checkout_returnsOk() {
+        // Setup
+        Map<String, Object> summary = Map.of("success", true);
+        when(service.checkout("helper1")).thenReturn(summary);
+
+        // Invoke
+        ResponseEntity<?> response = controller.checkout("helper1");
+
+        // Assert
+        assertEquals(200, response.getStatusCode().value());
+        assertEquals(summary, response.getBody());
+    }
+
+    @Test
+    void checkout_admin_returnsForbidden() {
+        // Invoke
+        ResponseEntity<?> response = controller.checkout("admin");
+
+        // Assert
+        assertEquals(403, response.getStatusCode().value());
+    }
+
+    @Test
+    void checkout_conflict_returnsConflict() {
+        // Setup
+        doThrow(new IllegalStateException("Error")).when(service).checkout("helper1");
+
+        // Invoke
+        ResponseEntity<?> response = controller.checkout("helper1");
+
+        // Assert
+        assertEquals(409, response.getStatusCode().value());
+    }
+
+    @Test
+    void clear_returnsOk() {
+        // Setup
+        Basket b = new Basket("helper1");
+        when(service.getEnriched("helper1")).thenReturn(b);
+
+        // Invoke
+        ResponseEntity<?> response = controller.clear("helper1");
+
+        // Assert
+        assertEquals(200, response.getStatusCode().value());
+        verify(service).clearBasket("helper1");
+    }
+
+    @Test
+    void view_defaultUser() {
+        when(service.getEnriched("demo")).thenReturn(new Basket("demo"));
+        controller.view(null);
+        verify(service).getEnriched("demo");
+    }
+
+    @Test
+    void view_whitespaceUser_usesDefault() {
+        when(service.getEnriched("demo")).thenReturn(new Basket("demo"));
+        controller.view("   ");
+        verify(service).getEnriched("demo");
+    }
+
+    @Test
+    void checkout_adminTrimmed_returnsForbidden() {
+        var resp = controller.checkout(" admin ");
+        assertEquals(403, resp.getStatusCode().value());
+    }
+
+    @Test
+    void getCurrentUser_variations() {
+        // Null -> "demo"
+        when(service.getEnriched("demo")).thenReturn(new Basket("demo"));
+        controller.view(null);
+        verify(service).getEnriched("demo");
+        
+        // Empty -> "demo"
+        clearInvocations(service);
+        controller.view("");
+        verify(service).getEnriched("demo");
+        
+        // Whitespace -> "demo"
+        clearInvocations(service);
+        controller.view("   ");
+        verify(service).getEnriched("demo");
+        
+        // Valid -> "user"
+        clearInvocations(service);
+        when(service.getEnriched("user")).thenReturn(new Basket("user"));
+        controller.view("user");
+        verify(service).getEnriched("user");
     }
 }

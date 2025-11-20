@@ -164,10 +164,10 @@ This section describes the web interface and flow; this is how the user views an
 Sprint 4 Interface Overview The user interface has evolved into a polished dashboard. Below are the current views for the Helper flow.
 
 Figure 1: Helper Dashboard
-![Helper Dashboard](INSERT_SCREENSHOT_OF_YOUR_NEEDS_LIST_SEARCH_PAGE_HERE)
+![Helper Dashboard](image-4.png)
 
 Figure 2: Shopping Basket
-![Shopping Basket](INSERT_SCREENSHOT_OF_YOUR_BASKET_PAGE_HERE)
+![Shopping Basket](image-5.png)
 
 ### 
 
@@ -272,7 +272,7 @@ Sprint 4 — Final OO Design Review
    We minimized coupling by ensuring classes only talk to their immediate friends. The `NeedController` speaks only to the `NeedService`, never directly to the `NeedDAO`. This layering ensures that changes in the data access layer do not ripple up to the presentation layer, making the system more robust and easier to refactor.
 
 ## Static Code Analysis/Future Design Improvements
-![Static Code Analysis](image.png)
+![Static Code Analysis](image-6.png)
 ![Before and After of code alterations of static code issues Image 1](image-1.png)
 ![Before and After of code alterations of static code issues Image 2](image-2.png)
 ![Before and After of code alterations of static code issues Image 3](image-3.png)

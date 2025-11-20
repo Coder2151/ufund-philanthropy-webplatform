@@ -79,8 +79,12 @@ export class BundlesManagerComponent implements OnInit
       name: (raw['name'] ?? '').toString(),
       description: (raw['description'] ?? '').toString(),
       price: Number(raw['price'] ?? 0),
-      contents: this.parseContents((raw['contentsText'] ?? '').toString())
+      contents: this.parseContents((raw['contentsText'] ?? '').toString()),
+      needIds: []
     };
+    // Populate needIds from contents keys
+    body.needIds = Object.keys(body.contents);
+
     const call = this.bundles().some(b => b.id === body.id) ? this.api.update(body.id, body) : this.api.create(body);
     call.subscribe({
       next: () => { this.editing.set(false); this.refresh(); },
@@ -90,7 +94,7 @@ export class BundlesManagerComponent implements OnInit
 
   remove(b: Bundle): void {
     if (!confirm(`Delete bundle "${b.name}"?`)) return;
-    this.api.remove(b.id).subscribe({
+    this.api.delete(b.id).subscribe({
       next: () => this.refresh(),
       error: e => this.error.set(e?.message ?? 'Delete failed')
     });

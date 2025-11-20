@@ -46,7 +46,7 @@ public class Bundle {
 
     public int getPrice() { return price; 
     }
-    public void setPrice(int price) { this.price = Math.max(0, price); 
+    public void setPrice(int price) { this.price = price; 
     }
 
     public Map<String, Integer> getContents() { return contents; 

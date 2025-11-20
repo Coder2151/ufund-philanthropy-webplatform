@@ -1,1 +1,31 @@
-[]
+[
+  {
+    "id": "b1",
+    "name": "Winter Warmth Bundle",
+    "description": "A complete set to keep one person warm this winter.",
+    "price": 60,
+    "contents": {
+      "Winter Coat": 1,
+      "Warm Gloves": 1
+    }
+  },
+  {
+    "id": "b2",
+    "name": "School Starter Pack",
+    "description": "Essential supplies for a student.",
+    "price": 25,
+    "contents": {
+      "Backpack": 1,
+      "Notebook": 2
+    }
+  },
+  {
+    "id": "b3",
+    "name": "Family Meal Kit",
+    "description": "Food supplies for a family meal.",
+    "price": 10,
+    "contents": {
+      "Canned Soup": 4
+    }
+  }
+]

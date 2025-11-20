@@ -113,6 +113,9 @@ public class BasketController {
 
     @PostMapping("/checkout")
     public ResponseEntity<?> checkout(@RequestHeader(value = "X-User", required = false) String user) {
+        if (user != null && "admin".equalsIgnoreCase(user.trim())) {
+            return ResponseEntity.status(403).build();
+        }
         String currentUser = getCurrentUser(user);
         log.info("CHECKOUT initiated for user: {}", currentUser);
         try {
