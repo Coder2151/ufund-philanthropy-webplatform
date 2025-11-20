@@ -105,7 +105,7 @@ When a user logs out and logs back in, they will see updates made by previous us
 File I/O replaces database usage for this semester to maintain simplicity.
 
 ### Enhancements
-> Sprint 4 Enhancements For the final sprint, the team focused on enriching the domain model to drive user engagement and allow for more complex funding scenarios.
+Sprint 4 Enhancements For the final sprint, the team focused on enriching the domain model to drive user engagement and allow for more complex funding scenarios.
 
 Need Prioritization & Deadlines:
 
@@ -223,8 +223,7 @@ Design notes (Sprint 1):
 - `WebConfig` in the application enables CORS so the Angular SPA (View) can call these APIs from the development server.
 
 
-> 
-![Replace with your ViewModel Tier class diagram 1, etc.](model-placeholder.png)
+![View Model](View_Model_Tier.png)
 
 Class diagram (VM/Model minimal): see `docs/diagrams/vm-model-class.puml`.
 
@@ -241,9 +240,7 @@ DAO behavior (Sprint 1):
 - On startup the DAOs load the entire JSON file into memory (the services materialize maps/lists from these values).
 - On each mutation the DAOs write the entire list to disk (simple snapshot persistence). This keeps the persistence layer clear and easy to reason about for the MVP but is not optimized for large data or concurrent updates.
 
-
-> 
-![Replace with your Model Tier class diagram 1, etc.](model-placeholder.png)
+![Model Tier](Model_Tier.png)
 
 ## OO Design Principles
 
